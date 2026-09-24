@@ -167,6 +167,7 @@ export default function useMapInteractions(
           const properties = (f.properties || {}) as Record<string, unknown>;
           setClickLocation({ longitude: event.lngLat.lng, latitude: event.lngLat.lat });
           onFeatureClickRef.current?.({
+            layerId: f.layer.id,
             layerLabel: info.label,
             color: info.color,
             detail: info.detail?.(properties),

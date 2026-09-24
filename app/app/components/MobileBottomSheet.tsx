@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { PostcodeData } from "../types";
-import { HIDDEN_FEATURE_KEYS, type ClickedFeature } from "./map-layers";
+import { visibleProperties, type ClickedFeature } from "./map-layers";
 
 const RISK_COLORS: Record<string, string> = {
   critical: "bg-red-900",
@@ -191,8 +191,7 @@ function FeatureProperties({ feature }: { feature: ClickedFeature }) {
           {feature.detail}
         </p>
       )}
-      {Object.entries(feature.properties)
-        .filter(([k]) => !HIDDEN_FEATURE_KEYS.has(k))
+      {visibleProperties(feature)
         .slice(0, 8)
         .map(([key, value]) => (
           <div key={key} className="flex justify-between gap-2">

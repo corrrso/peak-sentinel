@@ -8,6 +8,12 @@ and flows downhill, pooling in depressions.
 Input:  DEM tiles (LIDAR 1m or OS Terrain 50)
         data/processed/corridor.geojson
 Output: data/processed/topo_sinks.geojson
+
+Sink detection needs the LIDAR tiles, which are not committed. When they are
+missing the script falls back to re-clipping the existing topo_sinks.geojson
+to the current corridor buffer. That keeps the layer consistent with a changed
+corridor without inventing depressions the DEM has not confirmed: detection is
+a pure function of the DEM, and only the clip depends on the corridor.
 """
 
 import heapq
@@ -86,6 +92,32 @@ def filter_tiles_by_intersection(tifs, clip_geom):
     return relevant
 
 
+def reclip_existing(clip_geom):
+    """Re-clip the committed sinks to the current corridor buffer.
+
+    Used only when no DEM is available. The depressions themselves are
+    unchanged; only which ones fall within 2km of the corridor can change.
+    """
+    path = PROCESSED_DIR / "topo_sinks.geojson"
+    if not path.exists():
+        print("  ERROR: no DEM tiles and no existing topo_sinks.geojson to re-clip.")
+        return False
+
+    existing = load_geojson(path)
+    before = len(existing)
+    if before == 0:
+        print("  Existing topo_sinks.geojson is empty; nothing to re-clip.")
+        return True
+
+    kept = existing[to_bng(existing).intersects(clip_geom)].copy()
+    save_geojson(kept, path)
+    print(f"  Re-clipped existing sinks to the new 2km corridor buffer: "
+          f"{before} -> {len(kept)}")
+    print("  WARNING: sink detection was NOT re-run. Provide LIDAR tiles in")
+    print(f"           {LIDAR_DIR} to search for new depressions.")
+    return True
+
+
 def main():
     print("=== 02_dem_sinks.py ===\n")
 
@@ -104,7 +136,8 @@ def main():
     print(f"Found {len(tifs)} LIDAR tiles")
 
     if not tifs:
-        print("ERROR: No DEM tiles found. Cannot proceed.")
+        print("ERROR: No DEM tiles found. Cannot re-run sink detection.")
+        reclip_existing(clip_geom)
         return
 
     relevant_tifs = filter_tiles_by_intersection(tifs, clip_geom)

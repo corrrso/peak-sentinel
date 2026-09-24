@@ -8,7 +8,7 @@ import PostcodeLookup from "./components/PostcodeLookup";
 import RiskCard from "./components/RiskCard";
 import StreetViewModal from "./components/StreetViewModal";
 import type { ClickedFeature } from "./components/Map";
-import { HIDDEN_FEATURE_KEYS } from "./components/map-layers";
+import { visibleProperties } from "./components/map-layers";
 import type { LayerVisibility, PostcodeData } from "./types";
 import { usePostcodeIndex } from "./hooks/usePostcodeIndex";
 import { useStreetViewHotspots } from "./hooks/useStreetViewHotspots";
@@ -28,6 +28,8 @@ function HomeContent() {
   const [layers, setLayers] = useState<LayerVisibility>({
     corridor: true,
     buffers: true,
+    scopingBoundary: true,
+    changes: true,
     environmental: true,
     visual: true,
     safety: true,
@@ -200,8 +202,7 @@ function HomeContent() {
                 </p>
               )}
               <div className="text-sm text-gray-300 space-y-1">
-                {Object.entries(clickedFeature.properties)
-                  .filter(([k]) => !HIDDEN_FEATURE_KEYS.has(k))
+                {visibleProperties(clickedFeature)
                   .slice(0, 8)
                   .map(([key, value]) => (
                     <div key={key} className="flex justify-between gap-2">

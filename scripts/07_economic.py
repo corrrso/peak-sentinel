@@ -120,6 +120,11 @@ def fetch_outcode_average(outcode, min_year=2023):
     """
     Query HM Land Registry for recent sales in an outcode district.
     Returns median price from sales since min_year.
+
+    The Land Registry linked-data endpoint is slow and times out often. A
+    timeout used to be cached as an empty result, which then read back as "no
+    data" forever and quietly replaced real medians with regional averages, so
+    failures are retried and only successful fetches are cached.
     """
     cache_file = ECON_DIR / f"lr_{outcode}.json"
     if cache_file.exists():
@@ -127,9 +132,10 @@ def fetch_outcode_average(outcode, min_year=2023):
             prices = json.load(f)
         if prices:
             return int(sorted(prices)[len(prices) // 2])
-        return None
+        # Empty cache from an earlier failed run: retry instead of trusting it.
 
     all_prices = []
+    gave_up = False
     page = 0
     while True:
         params = {
@@ -139,29 +145,38 @@ def fetch_outcode_average(outcode, min_year=2023):
             "_pageSize": 200,
             "_page": page,
         }
-        try:
-            resp = requests.get(LR_API, params=params, timeout=30)
-            if resp.status_code != 200:
+
+        items = None
+        for attempt in range(2):
+            try:
+                resp = requests.get(LR_API, params=params, timeout=45)
+                if resp.status_code != 200:
+                    items = []
+                    break
+                items = resp.json().get("result", {}).get("items", [])
                 break
-            items = resp.json().get("result", {}).get("items", [])
-            if not items:
-                break
-            for item in items:
-                price = item.get("pricePaid", 0)
-                if 50000 <= price <= 2000000:
-                    all_prices.append(price)
-            page += 1
-            if page >= 3:
-                break
-            time.sleep(0.3)
-        except Exception as e:
-            print(f"    API error for {outcode}: {e}")
+            except Exception as e:
+                if attempt == 1:
+                    print(f"    API error for {outcode} page {page}: {e}")
+                    gave_up = True
+                else:
+                    time.sleep(2)
+
+        if gave_up or not items:
             break
 
-    with open(cache_file, "w") as f:
-        json.dump(all_prices, f)
+        for item in items:
+            price = item.get("pricePaid", 0)
+            if 50000 <= price <= 2000000:
+                all_prices.append(price)
+        page += 1
+        if page >= 3:
+            break
+        time.sleep(0.3)
 
     if all_prices:
+        with open(cache_file, "w") as f:
+            json.dump(all_prices, f)
         return int(sorted(all_prices)[len(all_prices) // 2])
     return None
 

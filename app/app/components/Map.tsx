@@ -70,21 +70,31 @@ export default function Map({
     const files = [
       "corridor",
       "corridor_buffered",
+      "scoping_boundary_def1",
+      "def2b_changes",
       "agi_sites",
       "route_sections",
       "env_constraints",
       "topo_sinks",
       "schools",
       "property_impact",
-      "viewshed_wirral",
+      "viewshed_coastal",
     ];
     const loaded: Record<string, GeoJSON> = {};
     await Promise.all(
       files.map(async (f) => {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/${f}.geojson`,
-        );
-        loaded[f] = await response.json();
+        // One missing file used to reject the whole Promise.all and leave the
+        // map with no layers at all, which is a hard failure to diagnose from
+        // the UI. Skip just the layer that failed to load.
+        try {
+          const response = await fetch(
+            `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/${f}.geojson`,
+          );
+          if (!response.ok) throw new Error(String(response.status));
+          loaded[f] = await response.json();
+        } catch (error) {
+          console.error(`Could not load layer "${f}"`, error);
+        }
       }),
     );
     setData(loaded);
@@ -209,7 +219,32 @@ export default function Map({
                 />
               </Source>
             )}
-            {/* Layer 1b: Pipeline corridor and its named route sections. */}
+            {/* Layer 1b: Phase 1 scoping boundary. Wider than the current
+                project boundary, so it draws underneath it as context. */}
+            {layers.scopingBoundary && data.scoping_boundary_def1 && (
+              <Source
+                id="scoping-def1"
+                type="geojson"
+                data={data.scoping_boundary_def1}
+              >
+                <Layer
+                  id="scoping-def1-fill"
+                  type="fill"
+                  paint={{ "fill-color": "#94A3B8", "fill-opacity": 0.08 }}
+                />
+                <Layer
+                  id="scoping-def1-line"
+                  type="line"
+                  paint={{
+                    "line-color": "#94A3B8",
+                    "line-opacity": 0.7,
+                    "line-width": 1,
+                    "line-dasharray": [4, 3],
+                  }}
+                />
+              </Source>
+            )}
+            {/* Layer 1c: Pipeline corridor and its named route sections. */}
             {layers.corridor && data.corridor && (
               <Source id="corridor" type="geojson" data={data.corridor}>
                 <Layer
@@ -224,6 +259,41 @@ export default function Map({
                     "line-color": "#FF4500",
                     "line-opacity": 0.8,
                     "line-width": 2,
+                  }}
+                />
+              </Source>
+            )}
+            {/* Layer 1d: What moved between DEF1 and DEF2B. Sits above the
+                corridor so the redrawn stretches stay readable against it. */}
+            {layers.changes && data.def2b_changes && (
+              <Source id="changes" type="geojson" data={data.def2b_changes}>
+                <Layer
+                  id="changes-fill"
+                  type="fill"
+                  paint={{
+                    "fill-color": [
+                      "match",
+                      ["get", "category"],
+                      "agi",
+                      "#F472B6",
+                      "#38BDF8",
+                    ],
+                    "fill-opacity": 0.45,
+                  }}
+                />
+                <Layer
+                  id="changes-line"
+                  type="line"
+                  paint={{
+                    "line-color": [
+                      "match",
+                      ["get", "category"],
+                      "agi",
+                      "#F472B6",
+                      "#38BDF8",
+                    ],
+                    "line-opacity": 0.9,
+                    "line-width": 1.5,
                   }}
                 />
               </Source>
@@ -312,8 +382,8 @@ export default function Map({
             )}
 
             {/* Layer 3: Visual Impact */}
-            {layers.visual && data.viewshed_wirral && (
-              <Source id="viewshed" type="geojson" data={data.viewshed_wirral}>
+            {layers.visual && data.viewshed_coastal && (
+              <Source id="viewshed" type="geojson" data={data.viewshed_coastal}>
                 <Layer
                   id="viewshed-fill"
                   type="fill"

@@ -11,6 +11,8 @@ Output: data/processed/env_sssi.geojson
         data/processed/env_ancient_woodland.geojson
         data/processed/env_national_park.geojson
         data/processed/env_conflicts.geojson
+        data/processed/env_constraints.geojson  (all designations, one file
+                                                 for the frontend layer)
 """
 
 import sys
@@ -19,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import geopandas as gpd
+import pandas as pd
 import requests
 import json
 from shapely.geometry import shape
@@ -36,7 +39,7 @@ NE_DATASETS = {
     "sssi": {
         "name": "Sites of Special Scientific Interest",
         "url": "https://services.arcgis.com/JJzESW51TqeY9uat/arcgis/rest/services/SSSI_England/FeatureServer/0/query",
-        "name_field": "SSSI_NAME",
+        "name_field": "NAME",
     },
     "sac": {
         "name": "Special Areas of Conservation",
@@ -83,6 +86,15 @@ def download_features_in_bbox(url, bbox_wgs84, name_field, max_features=2000):
     resp.raise_for_status()
     data = resp.json()
 
+    # ArcGIS reports a bad field name or an oversized request as a 200 with an
+    # error body and no "features" key. Treating that as "no designations
+    # found" silently produced empty layers, so fail loudly instead.
+    if "error" in data:
+        raise RuntimeError(
+            f"ArcGIS query failed for {url}: {data['error'].get('message')} "
+            f"{data['error'].get('details')}"
+        )
+
     if "features" not in data or len(data["features"]) == 0:
         return gpd.GeoDataFrame(columns=["name", "geometry"], crs=CRS_WGS84)
 
@@ -92,8 +104,8 @@ def download_features_in_bbox(url, bbox_wgs84, name_field, max_features=2000):
     records = []
     for f in features:
         geom = shape(f["geometry"])
-        props = f.get("properties", {})
-        name = props.get(name_field, "Unknown")
+        props = f.get("properties", {}) or {}
+        name = props.get(name_field) or props.get("NAME") or "Unknown"
         records.append({"name": name, "geometry": geom})
 
     return gpd.GeoDataFrame(records, crs=CRS_WGS84)
@@ -192,6 +204,36 @@ def main():
         )
         save_geojson(empty, PROCESSED_DIR / "env_conflicts.geojson")
         print("  No direct intersections found")
+
+    # ── 4. Combined constraint layer for the frontend ─────────────────────
+    # The map draws every designation from a single file, so concatenate the
+    # clipped per-dataset outputs and tag each feature with its designation.
+    print(f"\n--- Combined constraint layer ---")
+    combined = []
+    for key in NE_DATASETS:
+        path = PROCESSED_DIR / f"env_{key}.geojson"
+        if not path.exists():
+            continue
+        gdf = load_geojson(path)
+        if len(gdf) == 0:
+            continue
+        gdf = gdf.copy()
+        gdf["env_type"] = key
+        combined.append(gdf)
+        print(f"  {key}: {len(gdf)} features")
+
+    if combined:
+        all_env = pd.concat(combined, ignore_index=True)
+        keep = [c for c in ["name", "designation", "designation_name",
+                            "env_type", "geometry"] if c in all_env.columns]
+        all_env = gpd.GeoDataFrame(all_env[keep], crs=combined[0].crs)
+        save_geojson(all_env, PROCESSED_DIR / "env_constraints.geojson")
+    else:
+        empty = gpd.GeoDataFrame(
+            columns=["name", "designation", "env_type", "geometry"],
+            crs=CRS_WGS84,
+        )
+        save_geojson(empty, PROCESSED_DIR / "env_constraints.geojson")
 
     print("\n=== Done! ===")
 

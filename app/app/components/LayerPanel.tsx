@@ -3,7 +3,9 @@
 import type { LayerVisibility } from "../types";
 
 const LAYER_CONFIG = [
-  { key: "corridor" as const, label: "Pipeline Corridor", color: "#FF4500" },
+  { key: "corridor" as const, label: "New pipeline path", color: "#FF4500" },
+  { key: "scopingBoundary" as const, label: "Old pipeline path", color: "#94A3B8" },
+  { key: "changes" as const, label: "Route Changes", color: "#38BDF8" },
   { key: "buffers" as const, label: "Buffer Zones", color: "#FDC700" },
   { key: "environmental" as const, label: "Protected Sites", color: "#22C55E" },
   { key: "visual" as const, label: "Visual Impact", color: "#A855F7" },

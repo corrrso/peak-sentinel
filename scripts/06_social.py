@@ -1,8 +1,10 @@
 """
 06_social.py — Download and process social receptor data.
 
-Downloads schools from GOV.UK, geocodes them, clips to corridor buffer.
-Also downloads ONS postcode centroids for the corridor area.
+Downloads the DfE establishment register (Get Information About Schools),
+geocodes schools from their eastings and northings and clips them to the
+corridor buffer. Also resolves postcode centroids near the corridor and across
+the Wirral using postcodes.io bulk reverse geocoding.
 
 Input:  data/processed/corridor.geojson
 Output: data/processed/schools.geojson
@@ -14,11 +16,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import io
+import re
+import shutil
+import time
+import zipfile
+
 import geopandas as gpd
 import pandas as pd
 import requests
 from shapely.geometry import Point, box
-from shapely.ops import unary_union
 from shapely.prepared import prep
 
 from scripts.utils import (
@@ -29,6 +36,15 @@ from scripts.utils import (
 SOCIAL_DIR = RAW_DIR / "social"
 SOCIAL_DIR.mkdir(parents=True, exist_ok=True)
 
+POSTCODES_IO_BULK = "https://api.postcodes.io/postcodes"
+BULK_BATCH_SIZE = 100   # max geolocations per bulk request
+
+# Get Information About Schools (the DfE establishment register).
+GIAS_BASE = "https://get-information-schools.service.gov.uk"
+GIAS_DOWNLOADS_URL = f"{GIAS_BASE}/Downloads"
+GIAS_COLLATE_URL = f"{GIAS_BASE}/Downloads/Collate"
+GIAS_EXTRACT_URL = f"{GIAS_BASE}/Downloads/Download/Extract"
+
 # Grid spacing for corridor postcodes.io queries (~500m at UK latitudes)
 CORRIDOR_LAT_STEP = 0.0045
 CORRIDOR_LON_STEP = 0.0075
@@ -37,7 +53,7 @@ CORRIDOR_SEARCH_LIMIT = 100       # max allowed by postcodes.io
 
 # Wirral: tight grid (~150m) with small radius so we NEVER hit the 100 cap.
 # Dense urban areas like Birkenhead/Wallasey have ~80 postcodes per km².
-# A 300m radius circle covers ~0.28 km² → ~22 postcodes, well under 100.
+# A 350m radius circle covers ~0.38 km² → ~30 postcodes, well under 100.
 WIRRAL_LAT_STEP = 0.00135
 WIRRAL_LON_STEP = 0.00225
 WIRRAL_SEARCH_RADIUS_M = 350
@@ -49,9 +65,32 @@ WIRRAL_SEARCH_LIMIT = 100
 WIRRAL_BBOX = box(-3.25, 53.27, -2.89, 53.45)  # (minx, miny, maxx, maxy)
 
 
+def _form_block(html, action):
+    """Return the markup of the form posting to `action`, or None."""
+    match = re.search(
+        rf'<form[^>]*action="{re.escape(action)}".*?</form>', html, re.S
+    )
+    return match.group(0) if match else None
+
+
+def _input_values(html):
+    """Collect name/value pairs from every input tag in `html`."""
+    values = {}
+    for tag in re.findall(r"<input[^>]*>", html):
+        name = re.search(r'name="([^"]+)"', tag)
+        value = re.search(r'value="([^"]*)"', tag)
+        if name and value:
+            values[name.group(1)] = value.group(1)
+    return values
+
+
 def download_schools():
-    """Download schools data from GOV.UK edubase extract."""
-    # Check for any edubase CSV in the social dir
+    """Download the Get Information About Schools establishment extract.
+
+    The old public edubase CSV endpoint now returns HTTP 500. GIAS serves the
+    same extract through a short flow: start a generation job, poll the
+    generated URL until the extract is ready, then POST its form to get a zip.
+    """
     for f in sorted(SOCIAL_DIR.glob("edubase*.csv"), reverse=True):
         print(f"  Loading cached schools data: {f.name}")
         return pd.read_csv(f, encoding="latin-1", low_memory=False)
@@ -61,15 +100,77 @@ def download_schools():
         print("  Loading cached schools data")
         return pd.read_csv(cache, encoding="latin-1", low_memory=False)
 
-    print("  Downloading schools data from GOV.UK...")
-    url = "https://ea-edubase-api-prod.azurewebsites.net/edubase/downloads/public/edubasealldata.csv"
-    resp = requests.get(url, timeout=120)
-    resp.raise_for_status()
+    print("  Requesting schools extract from Get Information About Schools...")
+    session = requests.Session()
+    session.headers["User-Agent"] = "peak-sentinel/1.0"
 
-    with open(cache, "wb") as f:
-        f.write(resp.content)
+    page = session.get(GIAS_DOWNLOADS_URL, timeout=60)
+    page.raise_for_status()
 
-    return pd.read_csv(cache, encoding="latin-1", low_memory=False)
+    collate_form = _form_block(page.text, "/Downloads/Collate")
+    if collate_form is None:
+        raise RuntimeError("GIAS downloads page has no /Downloads/Collate form")
+
+    fields = _input_values(collate_form)
+    # The per-file hidden inputs (tag, generated date) sit outside the collate
+    # form but are still required. Take index 0 only: that is the all
+    # establishment data extract, and forwarding every index makes GIAS build
+    # a zip of unrelated governance and group extracts as well.
+    for name, value in _input_values(page.text).items():
+        if name.startswith("Downloads[0]."):
+            fields[name] = value
+    fields["Downloads[0].Selected"] = "true"
+    fields["SearchType"] = "Latest"
+
+    started = session.post(GIAS_COLLATE_URL, data=fields, timeout=120)
+    started.raise_for_status()
+    generated = re.search(r"/Downloads/Generated/[0-9a-f-]{36}", started.text)
+    if not generated:
+        raise RuntimeError(
+            "GIAS did not return an extract URL; the downloads page layout "
+            "may have changed"
+        )
+    generated_url = GIAS_BASE + generated.group(0)
+
+    ready_html = None
+    for _ in range(40):
+        resp = session.get(generated_url, timeout=120)
+        if "is ready" in resp.text:
+            ready_html = resp.text
+            break
+        time.sleep(5)
+    if ready_html is None:
+        raise RuntimeError("GIAS extract did not become ready within 200s")
+
+    extract_form = _form_block(ready_html, "/Downloads/Download/Extract")
+    if extract_form is None:
+        raise RuntimeError("GIAS ready page has no extract form")
+
+    extract = session.post(
+        GIAS_EXTRACT_URL, data=_input_values(extract_form), timeout=600
+    )
+    extract.raise_for_status()
+
+    with zipfile.ZipFile(io.BytesIO(extract.content)) as archive:
+        members = archive.namelist()
+        # The zip can hold several extracts (group links, governance records,
+        # and so on). The establishment register is the edubasealldata one.
+        establishment = [
+            n for n in members
+            if Path(n).name.lower().startswith("edubasealldata")
+            and n.lower().endswith(".csv")
+        ]
+        if not establishment:
+            raise RuntimeError(
+                f"no establishment extract in GIAS zip; members were {members}"
+            )
+        member = establishment[0]
+        target = SOCIAL_DIR / Path(member).name
+        with archive.open(member) as src, open(target, "wb") as dst:
+            shutil.copyfileobj(src, dst)
+
+    print(f"  Cached {target.name}")
+    return pd.read_csv(target, encoding="latin-1", low_memory=False)
 
 
 def process_schools(schools_df, buffer_2km, corridor_union):
@@ -124,6 +225,88 @@ def process_schools(schools_df, buffer_2km, corridor_union):
     return out
 
 
+def build_grid_points(prepared_geom, bounds, lat_step, lon_step,
+                      radius_m, limit):
+    """Grid points inside prepared_geom, each carrying its own search radius.
+
+    The radius and limit travel with the point because postcodes.io applies
+    them per geolocation, which is what keeps dense urban areas under the
+    100-result cap.
+    """
+    points = []
+    lat = bounds[1]
+    while lat <= bounds[3]:
+        lon = bounds[0]
+        while lon <= bounds[2]:
+            if prepared_geom.contains(Point(lon, lat)):
+                points.append((round(lon, 5), round(lat, 5), radius_m, limit))
+            lon += lon_step
+        lat += lat_step
+    return points
+
+
+def bulk_reverse_geocode(points, label):
+    """Resolve many grid points to postcodes in one batched sweep.
+
+    postcodes.io caps reverse geocoding at 100 geolocations per request, so
+    the grid goes out in batches. Doing this one point at a time needs tens
+    of thousands of requests; batched it is a few hundred.
+    """
+    records = []
+    seen = set()
+
+    def collect(payload):
+        resp = requests.post(POSTCODES_IO_BULK, json=payload, timeout=60)
+        if resp.status_code == 429:
+            raise requests.HTTPError("rate limited", response=resp)
+        resp.raise_for_status()
+        for item in resp.json().get("result") or []:
+            for r in item.get("result") or []:
+                pc = r.get("postcode")
+                if not pc or pc in seen:
+                    continue
+                seen.add(pc)
+                records.append({
+                    "postcode": pc,
+                    "lat": r.get("latitude"),
+                    "lon": r.get("longitude"),
+                    "easting": r.get("eastings", 0) or 0,
+                    "northing": r.get("northings", 0) or 0,
+                })
+
+    n_batches = (len(points) + BULK_BATCH_SIZE - 1) // BULK_BATCH_SIZE
+    print(f"  {len(points)} grid points -> {n_batches} batched requests")
+
+    failed = 0
+    for i in range(0, len(points), BULK_BATCH_SIZE):
+        batch = points[i:i + BULK_BATCH_SIZE]
+        payload = {"geolocations": [
+            {"longitude": lon, "latitude": lat, "limit": limit, "radius": radius}
+            for (lon, lat, radius, limit) in batch
+        ]}
+
+        for attempt in range(5):
+            try:
+                collect(payload)
+                break
+            except Exception as e:
+                if attempt == 4:
+                    failed += 1
+                    print(f"    batch at {i} failed after retries: {e}")
+                else:
+                    time.sleep(2 ** attempt)
+
+        done = min(i + BULK_BATCH_SIZE, len(points))
+        if (i // BULK_BATCH_SIZE) % 20 == 0 or done == len(points):
+            print(f"    {label}: {done}/{len(points)} points, "
+                  f"{len(records)} postcodes")
+
+    if failed:
+        print(f"  WARNING: {failed} batch(es) failed; results are incomplete")
+
+    return records
+
+
 def main():
     print("=== 06_social.py ===\n")
 
@@ -157,126 +340,34 @@ def main():
         print("  Loading cached postcode data")
         pc_df = pd.read_csv(postcode_cache)
     else:
-        pc_records = []
-
         # ── Pass 1: Wirral dense sweep ────────────────────────────────────
         # Tight grid with small radius so we never hit the 100-result cap
         # in dense urban areas (Birkenhead, Wallasey, etc.)
         print("  Pass 1: Wirral dense sweep (150m grid, 350m radius)...")
-        wirral_prep = prep(WIRRAL_BBOX)
         wb = WIRRAL_BBOX.bounds
         print(f"  Wirral bounds: {wb[0]:.3f},{wb[1]:.3f} to {wb[2]:.3f},{wb[3]:.3f}")
-
-        wirral_queries = 0
-        lat = wb[1]
-        while lat <= wb[3]:
-            lon = wb[0]
-            while lon <= wb[2]:
-                if wirral_prep.contains(Point(lon, lat)):
-                    wirral_queries += 1
-                lon += WIRRAL_LON_STEP
-            lat += WIRRAL_LAT_STEP
-        print(f"  Wirral grid points: {wirral_queries}")
-
-        lat = wb[1]
-        done = 0
-        while lat <= wb[3]:
-            lon = wb[0]
-            while lon <= wb[2]:
-                if not wirral_prep.contains(Point(lon, lat)):
-                    lon += WIRRAL_LON_STEP
-                    continue
-                try:
-                    resp = requests.get(
-                        "https://api.postcodes.io/postcodes",
-                        params={
-                            "lon": round(lon, 5),
-                            "lat": round(lat, 5),
-                            "limit": WIRRAL_SEARCH_LIMIT,
-                            "radius": WIRRAL_SEARCH_RADIUS_M,
-                        },
-                        timeout=10,
-                    )
-                    if resp.status_code == 200:
-                        data = resp.json()
-                        if data.get("result"):
-                            for r in data["result"]:
-                                pc_records.append({
-                                    "postcode": r["postcode"],
-                                    "lat": r["latitude"],
-                                    "lon": r["longitude"],
-                                    "easting": r.get("eastings", 0),
-                                    "northing": r.get("northings", 0),
-                                })
-                except Exception:
-                    pass
-                done += 1
-                if done % 500 == 0:
-                    print(f"    Wirral: {done}/{wirral_queries} queries, {len(pc_records)} postcodes...")
-                lon += WIRRAL_LON_STEP
-            lat += WIRRAL_LAT_STEP
-
-        wirral_unique = len(set(r["postcode"] for r in pc_records))
-        print(f"  Wirral pass done: {wirral_unique} unique postcodes from {done} queries")
+        wirral_points = build_grid_points(
+            prep(WIRRAL_BBOX), wb,
+            WIRRAL_LAT_STEP, WIRRAL_LON_STEP,
+            WIRRAL_SEARCH_RADIUS_M, WIRRAL_SEARCH_LIMIT,
+        )
+        print(f"  Wirral grid points: {len(wirral_points)}")
+        pc_records = bulk_reverse_geocode(wirral_points, "Wirral")
 
         # ── Pass 2: Corridor sweep (outside Wirral) ───────────────────────
         print("\n  Pass 2: Corridor sweep (500m grid, 2km radius)...")
         corridor_wgs_buf = corridor.union_all().buffer(0.03)
         # Exclude Wirral area (already covered densely above)
         corridor_only = corridor_wgs_buf.difference(WIRRAL_BBOX)
-        corridor_only_prep = prep(corridor_only)
-
         cb = corridor_only.bounds
         print(f"  Corridor bounds: {cb[0]:.3f},{cb[1]:.3f} to {cb[2]:.3f},{cb[3]:.3f}")
-
-        corridor_queries = 0
-        lat = cb[1]
-        while lat <= cb[3]:
-            lon = cb[0]
-            while lon <= cb[2]:
-                if corridor_only_prep.contains(Point(lon, lat)):
-                    corridor_queries += 1
-                lon += CORRIDOR_LON_STEP
-            lat += CORRIDOR_LAT_STEP
-        print(f"  Corridor grid points: {corridor_queries}")
-
-        lat = cb[1]
-        done = 0
-        while lat <= cb[3]:
-            lon = cb[0]
-            while lon <= cb[2]:
-                if not corridor_only_prep.contains(Point(lon, lat)):
-                    lon += CORRIDOR_LON_STEP
-                    continue
-                try:
-                    resp = requests.get(
-                        "https://api.postcodes.io/postcodes",
-                        params={
-                            "lon": round(lon, 5),
-                            "lat": round(lat, 5),
-                            "limit": CORRIDOR_SEARCH_LIMIT,
-                            "radius": CORRIDOR_SEARCH_RADIUS_M,
-                        },
-                        timeout=10,
-                    )
-                    if resp.status_code == 200:
-                        data = resp.json()
-                        if data.get("result"):
-                            for r in data["result"]:
-                                pc_records.append({
-                                    "postcode": r["postcode"],
-                                    "lat": r["latitude"],
-                                    "lon": r["longitude"],
-                                    "easting": r.get("eastings", 0),
-                                    "northing": r.get("northings", 0),
-                                })
-                except Exception:
-                    pass
-                done += 1
-                if done % 100 == 0:
-                    print(f"    Corridor: {done}/{corridor_queries} queries, {len(pc_records)} postcodes...")
-                lon += CORRIDOR_LON_STEP
-            lat += CORRIDOR_LAT_STEP
+        corridor_points = build_grid_points(
+            prep(corridor_only), cb,
+            CORRIDOR_LAT_STEP, CORRIDOR_LON_STEP,
+            CORRIDOR_SEARCH_RADIUS_M, CORRIDOR_SEARCH_LIMIT,
+        )
+        print(f"  Corridor grid points: {len(corridor_points)}")
+        pc_records.extend(bulk_reverse_geocode(corridor_points, "Corridor"))
 
         pc_df = pd.DataFrame(pc_records).drop_duplicates(subset=["postcode"])
         print(f"\n  Total unique postcodes found: {len(pc_df)}")

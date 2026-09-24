@@ -104,10 +104,14 @@ def main():
     env_datasets = {}
     for ef in env_files:
         key = ef.stem.replace("env_", "")
-        if key != "conflicts":
-            gdf = load_geojson(ef)
-            if len(gdf) > 0:
-                env_datasets[key] = gdf
+        # env_conflicts is a summary, and env_constraints is the concatenation
+        # of the per-designation files below. Loading either would report every
+        # designation twice and double the distance work.
+        if key in ("conflicts", "constraints"):
+            continue
+        gdf = load_geojson(ef)
+        if len(gdf) > 0:
+            env_datasets[key] = gdf
 
     print(f"Property impact: {len(impact)} postcodes")
     print(f"AGI sites: {len(agi)}")

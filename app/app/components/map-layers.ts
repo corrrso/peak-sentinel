@@ -7,9 +7,13 @@ export const HIDDEN_FEATURE_KEYS = new Set([
   "target", "observer_height_m", "analysis_radius_km",
   "constraint_type", "visible_cells", "section",
   "kind", "threshold_pct",
+  // Already spelled out by the layer's detail text, so listing them again in
+  // the property table just repeats the same paragraph.
+  "narrative", "summary", "note", "category",
 ]);
 
 export type ClickedFeature = {
+  layerId: string;
   layerLabel: string;
   color: string;
   detail?: string;
@@ -22,6 +26,9 @@ export type LayerInfo = {
   label: string;
   color: string;
   detail?: (props: Record<string, unknown>) => string;
+  /** Properties this layer already states in its detail text, so the feature
+   *  card would only repeat them. */
+  hiddenKeys?: string[];
 };
 
 /** Layers that are nested by construction, so a point inside the innermost one
@@ -49,11 +56,11 @@ export function collapseNestedLayers(layerIds: string[]): string[] {
   return layerIds.filter((id) => !suppressed.has(id));
 }
 
-export const LAYER_INFO: Record<string, LayerInfo> = {
-  "corridor-fill": {
-    label: "Pipeline Corridor",
+export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
+    label: "New pipeline path",
     color: "#FF4500",
-    detail: () => "Proposed pipeline route scoping boundary",
+    detail: () =>
+      "The pipeline route as currently proposed, published in September 2026.",
   },
   "buffer-500m": {
     label: "500m Buffer Zone",
@@ -66,6 +73,29 @@ export const LAYER_INFO: Record<string, LayerInfo> = {
   "buffer-2km": {
     label: "2km Buffer Zone",
     color: "#FDC700",
+  },
+  "scoping-def1-fill": {
+    label: "Old pipeline path",
+    color: "#94A3B8",
+    detail: () =>
+      "The area consulted on in phase 1. This was much wider than a pipeline " +
+      "route: it also covered land for construction, access roads and " +
+      "compounds, and the search areas for the proposed AGIs. It has been " +
+      "replaced by the new route.",
+  },
+  "changes-fill": {
+    label: "Route Changes",
+    color: "#38BDF8",
+    // The detail already opens with the change's name.
+    hiddenKeys: ["name"],
+    detail: (p) => {
+      const name = String(p.name || "Change");
+      // `summary` restates the change in the third person, attributed to Peak
+      // Cluster. `narrative` is the developer's verbatim first-person wording
+      // and is only a fallback, so a newly published change still reads right.
+      const summary = String(p.summary || p.narrative || "");
+      return summary ? `${name}. ${summary}` : name;
+    },
   },
   "env-fill": {
     label: "Protected Site",
@@ -151,3 +181,16 @@ export const LAYER_INFO: Record<string, LayerInfo> = {
     },
   },
 };
+
+/**
+ * Properties worth listing on a clicked feature's card: the global noise
+ * filter, plus whatever the layer already states in its detail text.
+ */
+export function visibleProperties(
+  feature: ClickedFeature,
+): [string, unknown][] {
+  const redundant = LAYER_INFO[feature.layerId]?.hiddenKeys ?? [];
+  return Object.entries(feature.properties).filter(
+    ([key]) => !HIDDEN_FEATURE_KEYS.has(key) && !redundant.includes(key),
+  );
+}
