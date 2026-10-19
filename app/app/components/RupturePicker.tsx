@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { RuptureScenario } from "../types";
 
 interface RupturePickerProps {
@@ -13,30 +14,55 @@ function byImpact(a: RuptureScenario, b: RuptureScenario): number {
   return b.postcodes_in_cloud - a.postcodes_in_cloud;
 }
 
-function arrivalLabel(seconds: number | null): string {
-  if (seconds === null) return "not reached";
-  if (seconds === 0) return "immediate";
-  if (seconds < 60) return `${seconds}s`;
-  return `${Math.round(seconds / 60)} min`;
-}
-
 export default function RupturePicker({
   scenarios,
   selectedId,
   onSelect,
 }: RupturePickerProps) {
-  const selected = scenarios.find((s) => s.id === selectedId) ?? null;
+  // Group by location, then order the locations by their worst affected
+  // population so the settlement at most risk reads first.
+  const byLocation = new Map<string, RuptureScenario[]>();
+  for (const s of scenarios) {
+    const list = byLocation.get(s.scenario) ?? [];
+    list.push(s);
+    byLocation.set(s.scenario, list);
+  }
+  const locations = [...byLocation.entries()]
+    .map(([key, list]) => ({
+      key,
+      label: list[0].scenario_label,
+      base: list.filter((s) => !s.variant).toSorted(byImpact),
+      variants: list.filter((s) => s.variant).toSorted(byImpact),
+    }))
+    .toSorted((a, b) => a.label.localeCompare(b.label));
 
-  // Base cases first, worst affected population at the top, with the
-  // pressure sensitivity variants grouped separately below.
-  const baseCases = scenarios.filter((s) => !s.variant).toSorted(byImpact);
-  const variants = scenarios.filter((s) => s.variant).toSorted(byImpact);
+  // Accordion state: the location holding the current selection stays open.
+  const [open, setOpen] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const s = scenarios.find((x) => x.id === selectedId);
+    if (!s) return;
+    setOpen((prev) => {
+      if (prev.has(s.scenario)) return prev;
+      const next = new Set(prev);
+      next.add(s.scenario);
+      return next;
+    });
+  }, [selectedId, scenarios]);
+
+  const toggle = (key: string) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   const renderOption = (s: RuptureScenario) => {
     const isActive = s.id === selectedId;
-    const label = s.variant_label
-      ? `${s.scenario_label} — ${s.variant_label}`
-      : `${s.scenario_label} — ${s.mode_label}`;
+    const label = s.variant_label ?? s.mode_label;
     return (
       <button
         key={s.id}
@@ -48,14 +74,9 @@ export default function RupturePicker({
         }`}
       >
         <span className="font-medium">{label}</span>
+        <span className="text-[10px] text-gray-400">{s.weather_label}</span>
         <span className="text-[10px] text-gray-400">
-          {s.weather_label}
-        </span>
-        <span className="text-[10px] text-gray-400">
-          {s.area_4pct_km2.toFixed(2)} km² ·{" "}
-          {s.postcodes_in_cloud === 0
-            ? "no postcodes affected"
-            : `${s.postcodes_in_cloud} postcode${s.postcodes_in_cloud === 1 ? "" : "s"} affected`}
+          {s.area_4pct_km2.toFixed(2)} km²
         </span>
       </button>
     );
@@ -67,41 +88,39 @@ export default function RupturePicker({
         Rupture scenario
       </h3>
 
-      {baseCases.map((s) => renderOption(s))}
-
-      {variants.length > 0 && (
-        <>
-          <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-2 px-2">
-            Pressure sensitivity
-          </p>
-          {variants.map((s) => renderOption(s))}
-        </>
-      )}
-
-      {selected && (
-        <div className="mt-2 px-2 py-2 rounded bg-black/30 text-[11px] leading-relaxed text-gray-300">
-          <p>
-            <span className="text-gray-500">Reaches</span>{" "}
-            {(selected.max_extent_m / 1000).toFixed(1)} km downwind
-          </p>
-          <p>
-            <span className="text-gray-500">Released</span>{" "}
-            {selected.released_t.toFixed(0)} t at up to{" "}
-            {selected.peak_rate_kgs.toFixed(0)} kg/s
-          </p>
-          <p>
-            <span className="text-gray-500">At the receptor</span>{" "}
-            {arrivalLabel(selected.receptor_arrival_s)}
-            {selected.receptor_max_pct !== null &&
-              `, peak ${selected.receptor_max_pct.toFixed(0)}%`}
-          </p>
-          <p className="mt-1.5 text-gray-500">
-            Contours show where CO₂ exceeded 4%, 7% and 10% by volume at 1.5 m
-            above ground at any point during the release. 4% is immediately
-            dangerous to life.
-          </p>
-        </div>
-      )}
+      {locations.map((loc) => {
+        const isOpen = open.has(loc.key);
+        return (
+          <div key={loc.key}>
+            <button
+              type="button"
+              onClick={() => toggle(loc.key)}
+              aria-expanded={isOpen}
+              className="flex items-center gap-1.5 w-full px-2 py-1.5 rounded text-xs text-left transition-colors hover:bg-white/5"
+            >
+              <span className="text-gray-500 text-[10px] w-2">
+                {isOpen ? "\u25BE" : "\u25B8"}
+              </span>
+              <span className="font-semibold text-gray-200 flex-1">
+                {loc.label}
+              </span>
+            </button>
+            {isOpen && (
+              <div className="flex flex-col gap-0.5">
+                {loc.base.map((s) => renderOption(s))}
+                {loc.variants.length > 0 && (
+                  <>
+                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-2 px-2">
+                      Pressure sensitivity
+                    </p>
+                    {loc.variants.map((s) => renderOption(s))}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

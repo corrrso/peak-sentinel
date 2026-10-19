@@ -151,7 +151,11 @@ def main():
     write_inp(run_dir / "twodee.inp", {
         "name": name, "x0": s["x0"], "y0": s["y0"], "nx": s["nx"], "ny": s["ny"],
         "dx": s["dx"], "sim_s": s["sim_s"], "out_s": s["out_s"],
-        "gas_temp_c": round(meta["release_temp_k"] - 273.15, 1),
+        # AVERAGED_TEMPERATURE scales both ambient air and dense gas from
+        # 20 C, so it is the ambient temperature, not the release temperature.
+        # Passing the -49 C exit temperature made the ambient air density
+        # wrong and moved the footprint by about 13%.
+        "gas_temp_c": round(p["t_k"] - 273.15, 1),
         "station_x": s["rupture_e"], "station_y": s["rupture_n"],
     })
 
@@ -177,6 +181,9 @@ def main():
         "sim_s": s["sim_s"],
         "mass_released_fraction": round(released_frac, 4),
     }
+    # Record the AVERAGED_TEMPERATURE actually written to twodee.inp, so a
+    # reviewer can see it is the ambient temperature and not the release one.
+    report["averaged_temperature_c"] = round(p["t_k"] - 273.15, 1)
 
     out_dir = PROCESSED_DIR / "rupture_scenarios"
     out_dir.mkdir(exist_ok=True)

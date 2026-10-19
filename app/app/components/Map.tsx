@@ -24,6 +24,34 @@ const INITIAL_VIEW = {
   zoom: typeof window !== "undefined" && window.innerWidth < 768 ? 7.5 : 9,
 };
 
+/** Bounding box of every coordinate in a GeoJSON feature collection. */
+function boundsOfGeojson(gj: GeoJSON): [[number, number], [number, number]] | null {
+  let minLng = Infinity;
+  let minLat = Infinity;
+  let maxLng = -Infinity;
+  let maxLat = -Infinity;
+  const visit = (node: unknown): void => {
+    if (!Array.isArray(node)) return;
+    if (typeof node[0] === "number" && typeof node[1] === "number") {
+      minLng = Math.min(minLng, node[0]);
+      maxLng = Math.max(maxLng, node[0]);
+      minLat = Math.min(minLat, node[1]);
+      maxLat = Math.max(maxLat, node[1]);
+      return;
+    }
+    for (const child of node) visit(child);
+  };
+  const fc = gj as { features?: { geometry?: { coordinates?: unknown } }[] };
+  for (const feature of fc.features ?? []) {
+    visit(feature.geometry?.coordinates);
+  }
+  if (!Number.isFinite(minLng)) return null;
+  return [
+    [minLng, minLat],
+    [maxLng, maxLat],
+  ];
+}
+
 interface MapProps {
   layers: LayerVisibility;
   ruptureScenarioId?: string | null;
@@ -134,6 +162,22 @@ export default function Map({
       });
     }
   }, [flyToTarget]);
+
+  // When a rupture scenario loads, frame its footprint. Padding keeps the
+  // cloud clear of the layer panel on the left and the bottom sheet on mobile.
+  useEffect(() => {
+    if (!ruptureData || !mapRef.current) return;
+    const bounds = boundsOfGeojson(ruptureData);
+    if (!bounds) return;
+    const isMobile = window.innerWidth < 768;
+    mapRef.current.fitBounds(bounds, {
+      padding: isMobile
+        ? { top: 40, bottom: 220, left: 40, right: 40 }
+        : { top: 60, bottom: 60, left: 260, right: 60 },
+      maxZoom: 14,
+      duration: 2000,
+    });
+  }, [ruptureData]);
 
   return (
     <div className="relative w-full h-full">
@@ -298,7 +342,11 @@ export default function Map({
                 />
               </Source>
             )}
-            {layers.corridor && data.route_sections && (
+            {/* The route sections are phase 1 (DEF1) artefacts with no DEF2B
+                replacement, so they draw with the old boundary, not the new
+                corridor. Drawing them under the corridor toggle was what made
+                yellow section lines appear over the new route. */}
+            {layers.scopingBoundary && data.route_sections && (
               <Source id="sections" type="geojson" data={data.route_sections}>
                 <Layer
                   id="sections-line"

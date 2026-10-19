@@ -28,12 +28,9 @@ export default function MobileLayerButton({
   }, [open]);
 
   return (
-    <div
-      ref={ref}
-      className="absolute left-3 top-[5.5rem] z-30"
-    >
+    <div ref={ref} className="relative">
       {open && (
-        <div className="absolute top-full mt-2 bg-black/90 backdrop-blur-sm border border-white/10 rounded-lg p-3 w-48">
+        <div className="absolute top-full mt-2 right-0 bg-black/90 backdrop-blur-sm border border-white/10 rounded-lg p-3 w-48 z-40">
           <LayerPanel layers={layers} onToggle={onToggle} />
         </div>
       )}

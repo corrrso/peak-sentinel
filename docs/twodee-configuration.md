@@ -62,24 +62,28 @@ Grid throughout. `dem.py` pads the domain so TWODEE accepts the extent.
 |---|---|---|
 | `AMBIENT_GAS_DENSITY_20C_(KG/M3)` | 1.204 | Air at 20 C |
 | `DENSE_GAS_DENSITY_20C_(KG/M3)` | 1.839 | CO2 at 20 C, ratio 1.53 |
-| `AVERAGED_TEMPERATURE_(C)` | -49.4 | See the caveat below |
+| `AVERAGED_TEMPERATURE_(C)` | 10.0 | Ambient, not release temperature |
 | `DOSE_GAS_TOXIC_EXPONENT` | 8.0 | Only affects dose output, which we do not use |
 
-**Open question on `AVERAGED_TEMPERATURE`.** The manual (section 4.1.3) says
-this scales both densities by `rho(293)/T`, and `readpro.f90:31-32` confirms it
-applies to ambient air and dense gas alike. We pass the cold release
-temperature, which inflates ambient air to 1.577 kg/m3 rather than about 1.246
-at 10 C. The density *ratio* is preserved at 1.53, and that ratio drives gravity
-spreading, so qualitative behaviour is unaffected. But absolute densities run
-about 27% high, and the effect on footprint has not been tested. The manual's
-phrasing suggests the record means the ambient average rather than the release
-temperature. Worth resolving during expert review.
+`AVERAGED_TEMPERATURE` is the ambient temperature, 10 C. The manual (section
+4.1.3) says this scales *both* densities by `rho(293)/T`, and
+`readpro.f90:30-32` confirms it applies to ambient air and dense gas alike. An
+earlier version of the driver passed the cold release temperature (-49.4 C)
+instead, which inflated ambient air to 1.577 kg/m3 rather than the correct
+1.246 at 10 C and moved the 4% footprint by about 13%. The driver now passes
+`p["t_k"] - 273.15`, and every report records `averaged_temperature_c`. The
+deeper limit remains: TWODEE is isothermal, so it cannot represent the cold
+release being denser than 1.53x air, because the dense gas is always the 44/29
+molecular-weight ratio, whatever the temperature.
 
 ## METEO block and wind.dat
 
 `WIND_MODEL = UNIFORM`, so wind is constant in space and time and read from
-`wind.dat`. We do not run `diagno`, which means `X_STATION` and `Y_STATION` are
-present but ignored (manual section 4.1.4).
+`wind.dat`. We do not run `diagno`. The manual's prose says `X_STATION` and
+`Y_STATION` are read only by diagno, but `readuni.f90:64-70` reads them in
+UNIFORM mode too, to sample roughness at the station and feed the
+Monin-Obukhov calculation. With our uniform `roughness.grd` the value is the
+same everywhere, so this is immaterial here, but the records are not ignored.
 
 `wind.dat` columns for a `CUP` anemometer are
 `t1 t2 wx wy T_z0 T_zref p` (manual section 4.5). One time slice spans the whole
@@ -95,8 +99,10 @@ Stability is therefore expressed only through the ground and reference
 temperature pair, which TWODEE's surface-layer scheme turns into a
 Monin-Obukhov length. There is no direct Pasquill class input.
 
-Roughness comes from a spatially varying `roughness.grd` rather than the scalar
-`Z_ROUGHNESS_(M)` the manual documents.
+Roughness comes from a `roughness.grd` rather than the scalar
+`Z_ROUGHNESS_(M)` the manual documents, and the driver writes it as a constant
+0.1 m everywhere. Spatially varying roughness from land cover is a deferred
+item; 0.1 m is a screening value appropriate to grass and scattered trees.
 
 ## Manual and code disagree on file records
 

@@ -76,38 +76,47 @@ our 92 kg/m3, so Satartia released four to five times more mass from a
    roughly 50 residents plus passing motorists. Our Greasby runs put the 4%
    contour well beyond that distance into far denser population.
 
-## Our blowdown timescale looks far too fast
+## Blowdown duration: the phase confound, quantified
 
-Satartia gives a measured release duration, which is a direct check on the
-one part of our source term that carries no validation.
+The comparison against Satartia's four hours is confounded by phase, more so
+than "the pressure was higher" suggests. At 96.5 barg and 10 C, CO2 is
+supercritical at 918 kg/m3. Our gas-phase line at 35 barg is 91.8 kg/m3,
+exactly ten times lighter. Satartia released 4,000 to 5,000 t from a smaller
+pipe (586 mm bore against our 864 mm) because dense phase packs ten times more
+mass per metre. Dense-phase blowdown is also throttled by two-phase flashing,
+solid CO2 formation, and the latent heat of sublimation, so its release rate
+is limited by how fast heat flows out of the soil and pipe wall. A gas-phase
+line has none of that and drains in minutes to tens of minutes, not hours.
 
-| | Satartia (measured) | Our model (35 barg gas) |
+The friction-limited source term gives a defensible answer on its own terms.
+Inventory is 861 t plus 88 t of feed before valves close. The rarefaction wave
+travels at the CO2 sound speed (223 m/s at 35 barg), transits the 8 km
+half-segment in about 36 s, and settles the whole segment into friction-limited
+flow after roughly a minute. The rate starts at 1,036 kg/s and decays; the
+average over the event is a few hundred kg/s, so the segment vents in roughly
+30 to 40 minutes. The model's t_95 is 2,340 s (39 min), right on that estimate.
+
+| By | Released | Share of available |
 |---|---|---|
-| Valve isolation | 540 s | 930 s (assumed) |
-| Release fully secured | about 14,400 s (4 h) | 99% vented by 396 s (6.6 min) |
+| 60 s | 61 t | 6% |
+| 10 min | 475 t | 50% |
+| 30 min | 855 t | 90% |
+| 39 min | 904 t | 95% |
 
-Our exponential decay has tau = 86 s, so it empties the 16 km segment in
-under seven minutes. Satartia vented for four hours, roughly 27 times longer
-than its own isolation time.
+The two remaining omissions pull in opposite directions and are second order.
+No decompression wave means the first minute is modelled slower than reality:
+the gas at the break initially escapes at near-orifice rates, so the early
+peak is understated. A fixed -49 C release temperature makes the late tail
+denser than it really is, because gas released from lower pressure has
+expanded less and re-warmed from the soil, so late slumping is overstated. The
+duration itself is defensible, and Satartia cannot overturn it once phase is
+accounted for.
 
-Some of that gap is phase: dense-phase CO2 holds far more mass and boils off
-slowly, so a gas-phase line should genuinely drain faster. But the ratio is
-large enough to question the model rather than explain it away. `blowdown.py`
-states the omission directly: "Friction-limited late-time flow is not
-modelled; the sensitivity study varies tau instead." A real 16 km segment has
-substantial pipe friction, and flow late in a blowdown is friction limited
-rather than choked at the orifice.
-
-Why this matters for the footprint: too short a release concentrates the whole
-inventory into a few minutes, which inflates the peak rate driving the source.
-That peak rate is exactly what is pushing TWODEE outside its shallow-layer
-regime (see `rupture-simulation-status.md`). The two problems may share a
-root: a source term that releases too much, too fast, through too small an
-area.
-
-Worth putting to the expert alongside the crater question: is a
-friction-limited blowdown needed, and what release duration should a 16 km
-gas-phase segment give?
+Question for the pipeline engineer: for a 36-inch gas-phase segment at 20 to
+43 barg with about 16 km between block valves, what blowdown duration and peak
+rate would you expect, and is a quasi-steady isothermal Fanno-flow treatment
+adequate for a screening hazard footprint given the rarefaction transient is
+only about one minute against a roughly 40-minute release?
 
 ## The finding that matters most for consultation
 
@@ -123,6 +132,29 @@ Crater plan dimensions, the input needed to size the TWODEE source patch (see
 the source-term issue in `rupture-simulation-status.md`). Depth alone does not
 constrain it, and the figure is absent from the report and all four
 appendices, which have been checked by OCR.
+
+### What the crater size actually changes, and what it cannot
+
+The source file is an area source with `KG_M2_SEC` units, so mass is conserved
+whatever the patch size. The only thing the patch size sets is the upward
+injection velocity: `rate / (rho * patch^2)`. A 20 m patch gives about 1 m/s at
+the friction peak, a 100 m patch about 0.04 m/s, a 5 m patch about 17 m/s.
+
+A crater sweep under the corrected friction model shows the size matters a
+lot, and the 20 m assumption is the small end of it: 20 m gives a 4% footprint
+of 0.89 km², while 50 to 200 m give 2.04 to 2.65 km². Because a real rupture
+crater is unlikely to be as small as 20 m, the committed footprints are best
+read as the low end of the crater-size range. See
+`rupture-simulation-status.md` for the full sweep.
+
+What a patch size cannot represent is what the crater actually does. The
+Satartia crater was 12.2 m deep on one side and 1.2 m on the other, and the gas
+pooled in it before overtopping. A flat area source models none of that: the
+depth, the asymmetry, the pooling, or the verticalisation of the jet. That is
+a near-field effect outside TWODEE's capability, and no patch-size slider
+captures it. The variable worth sweeping in the UI is operating pressure,
+because it changes inventory by roughly three times; that is already exposed
+as the p20 and p43 variants.
 
 Remaining routes, in rough order of cost:
 

@@ -4,6 +4,7 @@ import { useState, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import LayerPanel from "./components/LayerPanel";
+import ViewModeSwitch, { type ViewMode } from "./components/ViewModeSwitch";
 import PostcodeLookup from "./components/PostcodeLookup";
 import RiskCard from "./components/RiskCard";
 import StreetViewModal from "./components/StreetViewModal";
@@ -14,10 +15,42 @@ import { usePostcodeIndex } from "./hooks/usePostcodeIndex";
 import { useStreetViewHotspots } from "./hooks/useStreetViewHotspots";
 import { useRuptureScenarios } from "./hooks/useRuptureScenarios";
 import RupturePicker from "./components/RupturePicker";
+import RuptureRecap from "./components/RuptureRecap";
 import MobileBottomSheet from "./components/MobileBottomSheet";
 import MobileLayerButton from "./components/MobileLayerButton";
 
 const Map = dynamic(() => import("./components/Map"), { ssr: false });
+
+// Two clean starting points for the map. Property mode shows the full set of
+// planning and value layers; rupture mode clears the point markers and fills
+// so the cloud is actually visible over the basemap.
+const PROPERTY_PRESET: LayerVisibility = {
+  corridor: true,
+  buffers: true,
+  // Off by default: the phase 1 boundary is a wide reference area that
+  // visually competes with the new corridor. It is still toggleable.
+  scopingBoundary: false,
+  changes: true,
+  environmental: true,
+  visual: true,
+  safety: true,
+  schools: true,
+  property: true,
+  rupture: false,
+};
+
+const RUPTURE_PRESET: LayerVisibility = {
+  corridor: true,
+  buffers: false,
+  scopingBoundary: false,
+  changes: false,
+  environmental: false,
+  visual: false,
+  safety: false,
+  schools: false,
+  property: false,
+  rupture: true,
+};
 
 function HomeContent() {
   const searchParams = useSearchParams();
@@ -25,25 +58,16 @@ function HomeContent() {
   const { lookup } = usePostcodeIndex();
   const { getHotspot } = useStreetViewHotspots();
 
-  const [layers, setLayers] = useState<LayerVisibility>({
-    corridor: true,
-    buffers: true,
-    scopingBoundary: true,
-    changes: true,
-    environmental: true,
-    visual: true,
-    safety: true,
-    schools: true,
-    property: true,
-    // Off by default: the cloud is a large filled area and would obscure
-    // the other layers on first load.
-    rupture: false,
-  });
+  const [layers, setLayers] = useState<LayerVisibility>(PROPERTY_PRESET);
+
+  const [viewMode, setViewMode] = useState<ViewMode>("property");
 
   const { scenarios: ruptureScenarios, defaultId: defaultRuptureId } =
     useRuptureScenarios();
   const [ruptureId, setRuptureId] = useState<string | null>(null);
   const activeRuptureId = ruptureId ?? defaultRuptureId;
+  const activeRuptureScenario =
+    ruptureScenarios.find((s) => s.id === activeRuptureId) ?? null;
 
   const [flyToTarget, setFlyToTarget] = useState<{
     longitude: number;
@@ -63,6 +87,17 @@ function HomeContent() {
 
   const toggleLayer = useCallback((key: keyof LayerVisibility) => {
     setLayers((previous) => ({ ...previous, [key]: !previous[key] }));
+  }, []);
+
+  const applyMode = useCallback((mode: ViewMode) => {
+    setViewMode(mode);
+    setLayers(mode === "rupture" ? { ...RUPTURE_PRESET } : { ...PROPERTY_PRESET });
+    if (mode === "rupture") {
+      // The postcode risk card belongs to property mode; clear it so the
+      // rupture recap owns the right-hand slot.
+      setRiskResult(null);
+      setClickedFeature(null);
+    }
   }, []);
 
   const handlePostcodeResult = useCallback(
@@ -118,7 +153,7 @@ function HomeContent() {
 
   return (
     <div className="flex flex-col flex-1">
-      <div className="relative flex-1">
+      <div className="relative flex-1 overflow-hidden">
         <div className="absolute inset-0">
           <Map
             layers={layers}
@@ -139,24 +174,41 @@ function HomeContent() {
           />
         </div>
 
-        {/* Postcode search — full-width on mobile, positioned on desktop */}
+        {/* Postcode search — full-width on mobile, positioned on desktop.
+            Hidden in rupture mode, which owns the screen. */}
         <div className="absolute top-2 left-2 right-2 md:top-3 md:left-1/2 md:-translate-x-1/2 md:w-[28rem] z-20">
-          <div className="bg-black/85 backdrop-blur-sm border border-accent/30 rounded-lg p-3 md:p-5 shadow-lg shadow-black/50">
-            <PostcodeLookup
-              onResult={handlePostcodeResult}
-              onFlyTo={handleFlyTo}
-              initialPostcode={urlPostcode}
-            />
+          {!layers.rupture && (
+            <div className="bg-black/85 backdrop-blur-sm border border-accent/30 rounded-lg p-3 md:p-5 shadow-lg shadow-black/50">
+              <PostcodeLookup
+                onResult={handlePostcodeResult}
+                onFlyTo={handleFlyTo}
+                initialPostcode={urlPostcode}
+              />
+            </div>
+          )}
+          {/* Mobile: mode switch and layers. In property mode they sit under
+              the search card; in rupture mode they are the top controls. The
+              right padding keeps them clear of the map's zoom buttons. */}
+          <div className="md:hidden flex items-center gap-2 mt-2 pr-12">
+            <div className="flex-1">
+              <ViewModeSwitch mode={viewMode} onChange={applyMode} />
+            </div>
+            <MobileLayerButton layers={layers} onToggle={toggleLayer} />
           </div>
         </div>
 
         {/* Desktop: layers top-left */}
         <div className="hidden md:flex absolute top-3 left-3 z-10 w-56 flex-col gap-3">
           <div className="bg-black/80 backdrop-blur-sm border border-white/10 rounded-lg p-3">
-            <LayerPanel layers={layers} onToggle={toggleLayer} />
+            <ViewModeSwitch mode={viewMode} onChange={applyMode} />
+            {!layers.rupture && (
+              <div className="mt-3">
+                <LayerPanel layers={layers} onToggle={toggleLayer} />
+              </div>
+            )}
           </div>
           {layers.rupture && ruptureScenarios.length > 0 && (
-            <div className="bg-black/80 backdrop-blur-sm border border-white/10 rounded-lg p-3 max-h-[60vh] overflow-y-auto">
+            <div className="bg-black/80 backdrop-blur-sm border border-white/10 rounded-lg p-3 max-h-[65vh] overflow-y-auto">
               <RupturePicker
                 scenarios={ruptureScenarios}
                 selectedId={activeRuptureId}
@@ -166,7 +218,7 @@ function HomeContent() {
           )}
         </div>
 
-        {riskResult && (
+        {!layers.rupture && riskResult && (
           <div className="hidden md:block absolute z-10 top-20 right-3 w-96">
             <RiskCard
               postcode={riskResult.postcode}
@@ -215,6 +267,35 @@ function HomeContent() {
                     </div>
                   ))}
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Rupture recap card, in the slot the postcode risk card uses. In
+            rupture mode that card is not shown, so the recap lives here. */}
+        {layers.rupture && !clickedFeature && activeRuptureScenario && (
+          <div className="hidden md:block absolute z-10 top-28 right-3 w-96">
+            <RuptureRecap scenario={activeRuptureScenario} />
+          </div>
+        )}
+
+        {/* Mobile: rupture picker and recap in a bottom sheet */}
+        {layers.rupture && ruptureScenarios.length > 0 && (
+          <div
+            className="md:hidden absolute bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-sm border-t border-accent/30 rounded-t-2xl overflow-y-auto"
+            style={{ maxHeight: "40vh" }}
+          >
+            <div className="p-3">
+              <RupturePicker
+                scenarios={ruptureScenarios}
+                selectedId={activeRuptureId}
+                onSelect={setRuptureId}
+              />
+              {activeRuptureScenario && (
+                <div className="border-t border-white/10 mt-3 pt-3">
+                  <RuptureRecap scenario={activeRuptureScenario} />
+                </div>
+              )}
             </div>
           </div>
         )}

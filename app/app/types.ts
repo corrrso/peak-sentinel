@@ -58,6 +58,9 @@ export type RuptureScenario = {
   released_t: number;
   mass_released_fraction: number | null;
   postcodes_in_cloud: number;
+  source_patch_m: number | null;
+  sim_s: number | null;
+  release_temp_c: number | null;
 };
 
 export type StreetViewHotspot = {

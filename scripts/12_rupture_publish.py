@@ -38,8 +38,8 @@ WEATHER_LABELS = {
 }
 
 MODE_LABELS = {
-    "fbr": "Full-bore rupture",
-    "puncture": "50 mm puncture",
+    "fbr": "Full break (pipe severed)",
+    "puncture": "Small puncture (50 mm hole)",
 }
 
 # Variant suffixes are pressure sensitivity runs, not separate scenarios.
@@ -119,6 +119,13 @@ def build_entry(report_path: Path) -> dict:
         "peak_rate_kgs": round(r["source_meta"]["q_peak_kgs"], 1),
         "released_t": round(r["source_meta"]["total_released_kg"] / 1000.0, 1),
         "mass_released_fraction": r.get("resolution", {}).get("mass_released_fraction"),
+        "source_patch_m": r.get("resolution", {}).get("source_patch_m"),
+        "sim_s": r.get("resolution", {}).get("sim_s"),
+        "release_temp_c": (
+            round(r["source_meta"]["release_temp_k"] - 273.15, 1)
+            if r.get("source_meta", {}).get("release_temp_k") is not None
+            else None
+        ),
     }
 
 

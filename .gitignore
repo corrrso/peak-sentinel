@@ -16,6 +16,10 @@ CLAUDE.md
 
 # Raw data files (LIDAR DEMs, Land Registry JSON, CSVs, etc.)
 data/raw/
+# LIDAR zips added to the workspace for local runs (4.9 GB, extract into data/raw/)
+data/Lidar/
+# ERA5 wind series (reanalysis CSV). Re-download from the CDS as needed.
+data/winds/
 
 # Superpowers brainstorm artifacts
 .superpowers/
@@ -31,3 +35,7 @@ __pycache__/
 # TWODEE build and run directories (large binaries and NetCDF)
 third_party/
 data/processed/rupture_runs/
+
+# TWODEE-2.3 distribution placed at the repo root for inspection. Rebuild it
+# locally via scripts/setup_twodee.sh rather than committing it.
+twodee-2.3/

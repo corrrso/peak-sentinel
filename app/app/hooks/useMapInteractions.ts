@@ -47,6 +47,9 @@ export default function useMapInteractions(
     const map = mapRef.current?.getMap();
     if (!map) return;
 
+    // Touch screens have no hover, so a tap has to open the tooltip.
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+
     const onMove = (event: maplibregl.MapMouseEvent) => {
       if (hoverTimerRef.current) {
         clearTimeout(hoverTimerRef.current);
@@ -165,16 +168,34 @@ export default function useMapInteractions(
         const info = LAYER_INFO[f.layer.id];
         if (info) {
           const properties = (f.properties || {}) as Record<string, unknown>;
-          setClickLocation({ longitude: event.lngLat.lng, latitude: event.lngLat.lat });
-          onFeatureClickRef.current?.({
-            layerId: f.layer.id,
-            layerLabel: info.label,
-            color: info.color,
-            detail: info.detail?.(properties),
-            properties,
-            longitude: event.lngLat.lng,
-            latitude: event.lngLat.lat,
-          });
+          if (isTouch && f.layer.id.startsWith("rupture-")) {
+            // Tapping the cloud opens the tooltip with the effect
+            // explanation; the bottom sheet is covered by the rupture panel.
+            setTooltip({
+              x: event.point.x,
+              y: event.point.y,
+              items: [
+                {
+                  label: info.label,
+                  color: info.color,
+                  detail: info.detail?.(properties),
+                },
+              ],
+            });
+            setClickLocation(null);
+            onFeatureClickRef.current?.(null);
+          } else {
+            setClickLocation({ longitude: event.lngLat.lng, latitude: event.lngLat.lat });
+            onFeatureClickRef.current?.({
+              layerId: f.layer.id,
+              layerLabel: info.label,
+              color: info.color,
+              detail: info.detail?.(properties),
+              properties,
+              longitude: event.lngLat.lng,
+              latitude: event.lngLat.lat,
+            });
+          }
         }
       } else {
         setClickLocation(null);

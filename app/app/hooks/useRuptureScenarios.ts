@@ -38,14 +38,17 @@ export function useRuptureScenarios(): {
     };
   }, []);
 
-  // Default to the full-bore base case affecting the most postcodes, so the
-  // map opens on the worst credible scenario. Ordering by area would pick a
-  // larger footprint over open ground instead.
+  // Default to Arrowe Park Hospital (the first location), then to its
+  // full-bore case affecting the most postcodes, so the map and the open
+  // accordion section agree on first load.
   const defaultId =
     scenarios
       .filter((s) => s.mode === "fbr" && !s.variant)
-      .toSorted((a, b) => b.postcodes_in_cloud - a.postcodes_in_cloud)[0]?.id ??
-    null;
+      .toSorted(
+        (a, b) =>
+          a.scenario_label.localeCompare(b.scenario_label) ||
+          b.postcodes_in_cloud - a.postcodes_in_cloud,
+      )[0]?.id ?? null;
 
   return { scenarios, defaultId };
 }

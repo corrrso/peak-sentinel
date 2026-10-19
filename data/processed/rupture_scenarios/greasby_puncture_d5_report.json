@@ -1,20 +1,20 @@
 {
  "footprint_area_km2": {
-  "4.0": 0.0056,
-  "7.0": 0.0016,
-  "10.0": 0.0004
+  "4.0": 0.0076,
+  "7.0": 0.0024,
+  "10.0": 0.0008
  },
- "max_extent_m": 121.6552506059644,
+ "max_extent_m": 145.60219778561037,
  "receptor_arrival_s": 180,
- "receptor_max_pct": 6.058,
+ "receptor_max_pct": 6.283,
  "receptor_radius_m": 50.0,
  "source_meta": {
   "mode": "puncture",
   "model": "friction_limited",
-  "q_peak_kgs": 18.19925862556657,
-  "inventory_kg": 861359.283005638,
-  "total_released_kg": 123552.42527230964,
-  "release_temp_k": 223.71947829062879,
+  "q_peak_kgs": 18.1992586255799,
+  "inventory_kg": 861359.2830056383,
+  "total_released_kg": 123552.42527234917,
+  "release_temp_k": 223.7194784407735,
   "t_95_s": NaN,
   "flow_path_m": 8000.0,
   "roughness_m": 4.5e-05
@@ -36,5 +36,6 @@
   "source_patch_m": 20.0,
   "sim_s": 7200,
   "mass_released_fraction": 0.1301
- }
+ },
+ "averaged_temperature_c": 10.0
 }

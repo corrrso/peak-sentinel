@@ -68,6 +68,39 @@ AGI positions are the phase 1 search areas, because the September 2026 update ex
 
 Depreciation estimates are illustrative. They're based on peer-reviewed studies of natural gas and fuel pipeline proximity effects on property values. No equivalent study exists for CO2 pipelines. Full methodology is shown in the app.
 
+## Rupture simulations
+
+The rupture chain models CO2 dispersion after a full-bore or puncture pipeline failure near Arrowe Park Hospital and Greasby. It sits outside the numbered data pipeline: it needs a locally built TWODEE binary and LIDAR tiles, so its results are committed and regenerated only when the physics changes. For a plain-English summary of how it works and the formula we corrected, see `docs/rupture-simulation-explained.md`. For the technical record, read `docs/rupture-simulation-status.md` and `docs/twodee-configuration.md` before touching this code; the second records every TWODEE input we set and cross-checks it against the manual and the Fortran source.
+
+The dispersion solver is TWODEE-2.3, a peer-reviewed shallow-layer dense-gas model, driven by a gas-phase blowdown source term in `scripts/rupture_lib/blowdown.py`. Scripts 10 to 12 build the source term, run TWODEE per scenario, and publish contours to the frontend. The map can render the cloud and the picker is implemented; the layer is enabled for local testing and should be re-hidden before any public deploy. The numbers are not cleared for publication.
+
+### What is verified
+
+TWODEE-2.3 builds and runs cleanly, and its input and output formats have been checked against the Fortran source rather than the manual's prose, which is stale in several places. The NUMERIC block uses the manual's defaults, the wind and source file formats match the code, the area-source units conserve mass, and `CM_0150CM` is a running per-cell maximum in vol%. All 47 tests pass, including two physics invariants run against the real binary.
+
+### What is not settled
+
+- The source term in `blowdown.py` decides how fast the pipe empties, and it needs expert review before publication. The friction-limited model empties the segment in about 40 minutes; Satartia's 4 hours does not contradict this because that line was dense phase at ten times the density, and dense-phase blowdown is throttled by flashing. The direction of the remaining bias is not settled.
+- The crater is modelled as a 20 m source patch, which is the smallest of the sizes swept: 50 to 200 m give a 4% footprint 2.3 to 3.0 times larger. A real rupture crater is unlikely to be that small, so the committed footprints sit at the low end of the crater-size range.
+- `AVERAGED_TEMPERATURE` was previously set to the release temperature (-49.4 C) instead of the ambient 10 C, which moved the footprint by about 13%. This is now fixed and the matrix regenerated.
+- `scripts/10_rupture_source.py` still emits the superseded orifice source term (about 10,000 kg/s peak), while the committed scenario results use the friction-limited model (about 1,000 kg/s peak). Re-running it writes stale numbers.
+- `scripts/11_rupture_dispersion.py` defaults to `--source-model orifice`. Always pass `--source-model friction` to match the committed matrix.
+- The weather cases (`d5`, `f2`, `sw4`) are checked against ERA5 hourly wind and NOAA surface-observation stability for the Wirral, in `docs/wind-climatology.md`. They stand up: 5 m/s is the median speed, W and SW are the top directions, neutral D is 42% of hours, and stable E+F is 19%.
+
+### How to run
+
+```bash
+# Build TWODEE (needs gfortran plus netcdf-fortran; on macOS: brew install gcc netcdf-fortran)
+bash scripts/setup_twodee.sh
+export TWODEE_BIN=$PWD/third_party/twodee-2.3/src/twodee
+
+# LIDAR tiles must exist in data/raw/dem/lidar_composite_1m/ (gitignored)
+python3 scripts/11_rupture_dispersion.py --scenario greasby --mode fbr --weather f2 --source-model friction
+python3 scripts/12_rupture_publish.py
+```
+
+Arrowe Park takes a few minutes per run, Greasby about ten.
+
 ## Tech
 
 Next.js 16 with static export, React 19, MapLibre GL, Tailwind CSS 4.
