@@ -94,6 +94,39 @@ Arrowe Park needs `--sim-s 3600`, Greasby `--sim-s 7200`. Runs are
 single-threaded, so parallelise across cores (Arrowe Park about 3 minutes,
 Greasby about 10).
 
+## Route-wide tool
+
+A separate chain pre-computes a full-bore rupture at 1 km intervals along the
+whole corridor, so the map can snap a click anywhere on the pipeline to the
+nearest footprint. It is a screening layer, not the site-specific numbers
+above.
+
+The corridor centreline is about 400 km once the feeder lines are included,
+which gives 405 points. Each is an 8 km domain at 20 m, worst-case weather
+(F2, calm night), full-bore, 7200 s. Two choices differ from the committed
+scenarios and are worth knowing:
+
+- **50 m crater patch, not 20 m.** The 20 m patch injects gas fast enough to
+  leave the shallow-layer regime, and on flat ground the gas piles up to over
+  100 m and hangs the solver. 50 m is a mid-range crater that stays stable
+  everywhere. It gives footprints of about 1.5 to 2.8 km2, roughly two to
+  three times the 20 m base case, which is consistent with the crater sweep.
+- **Wind from the west only.** The footprints are for one wind direction.
+  They show where the cloud goes in calm stable conditions, not the envelope
+  of every wind direction.
+
+```bash
+python3 scripts/generate_rupture_points.py     # data/processed/rupture_points.json
+python3 scripts/download_missing_lidar.py      # corridor + 4 km buffer tiles
+python3 scripts/rupture_route_batch.py --workers 10   # ~24 hours, idempotent
+python3 scripts/14_rupture_route_publish.py    # copies to app/public/data/rupture_route/
+```
+
+`rupture_route_batch.py` skips points whose contours already exist, so a
+crashed run can be restarted. The frontend reads only
+`app/public/data/rupture_route/summary.json` plus the per-point GeoJSON, and
+loads the clicked point's footprint on demand.
+
 ## Key modules
 
 - `scripts/rupture_lib/blowdown.py` — gas-phase source term

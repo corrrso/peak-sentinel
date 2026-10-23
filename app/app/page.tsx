@@ -14,8 +14,10 @@ import type { LayerVisibility, PostcodeData } from "./types";
 import { usePostcodeIndex } from "./hooks/usePostcodeIndex";
 import { useStreetViewHotspots } from "./hooks/useStreetViewHotspots";
 import { useRuptureScenarios } from "./hooks/useRuptureScenarios";
+import { useRuptureRoute, type RoutePoint } from "./hooks/useRuptureRoute";
 import RupturePicker from "./components/RupturePicker";
 import RuptureRecap from "./components/RuptureRecap";
+import RouteRuptureRecap from "./components/RouteRuptureRecap";
 import MobileBottomSheet from "./components/MobileBottomSheet";
 import MobileLayerButton from "./components/MobileLayerButton";
 
@@ -69,6 +71,11 @@ function HomeContent() {
   const activeRuptureScenario =
     ruptureScenarios.find((s) => s.id === activeRuptureId) ?? null;
 
+  // Route-wide rupture points: clicking the corridor snaps to the nearest
+  // pre-computed point and shows its footprint in place of the picker's.
+  const { findNearest } = useRuptureRoute();
+  const [routeRupture, setRouteRupture] = useState<RoutePoint | null>(null);
+
   const [flyToTarget, setFlyToTarget] = useState<{
     longitude: number;
     latitude: number;
@@ -97,6 +104,8 @@ function HomeContent() {
       // rupture recap owns the right-hand slot.
       setRiskResult(null);
       setClickedFeature(null);
+    } else {
+      setRouteRupture(null); // route footprint belongs to rupture mode
     }
   }, []);
 
@@ -150,6 +159,17 @@ function HomeContent() {
     [getHotspot],
   );
 
+  const handleCorridorClick = useCallback(
+    (lng: number, lat: number) => {
+      const nearest = findNearest(lng, lat);
+      if (nearest) {
+        setRouteRupture(nearest);
+        setClickedFeature(null);
+      }
+    },
+    [findNearest],
+  );
+
 
   return (
     <div className="flex flex-col flex-1">
@@ -158,6 +178,7 @@ function HomeContent() {
           <Map
             layers={layers}
             ruptureScenarioId={layers.rupture ? activeRuptureId : null}
+            routeRuptureId={layers.rupture ? routeRupture?.id ?? null : null}
             flyToTarget={flyToTarget}
             highlightLocation={
               riskResult
@@ -171,6 +192,7 @@ function HomeContent() {
             onFeatureClick={handleFeatureClick}
             onPostcodeClick={handlePostcodeClick}
             onAgiClick={handleAgiClick}
+            onCorridorClick={layers.rupture ? handleCorridorClick : undefined}
           />
         </div>
 
@@ -272,8 +294,15 @@ function HomeContent() {
         )}
 
         {/* Rupture recap card, in the slot the postcode risk card uses. In
-            rupture mode that card is not shown, so the recap lives here. */}
-        {layers.rupture && !clickedFeature && activeRuptureScenario && (
+            rupture mode that card is not shown, so the recap lives here. A
+            clicked corridor point takes precedence over the picker. */}
+        {layers.rupture && !clickedFeature && routeRupture && (
+          <div className="hidden md:block absolute z-10 top-28 right-3 w-96">
+            <RouteRuptureRecap point={routeRupture} />
+          </div>
+        )}
+
+        {layers.rupture && !clickedFeature && !routeRupture && activeRuptureScenario && (
           <div className="hidden md:block absolute z-10 top-28 right-3 w-96">
             <RuptureRecap scenario={activeRuptureScenario} />
           </div>
@@ -291,11 +320,15 @@ function HomeContent() {
                 selectedId={activeRuptureId}
                 onSelect={setRuptureId}
               />
-              {activeRuptureScenario && (
+              {routeRupture ? (
+                <div className="border-t border-white/10 mt-3 pt-3">
+                  <RouteRuptureRecap point={routeRupture} />
+                </div>
+              ) : activeRuptureScenario ? (
                 <div className="border-t border-white/10 mt-3 pt-3">
                   <RuptureRecap scenario={activeRuptureScenario} />
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
         )}

@@ -20,6 +20,7 @@ export default function useMapInteractions(
   onFeatureClick?: (feature: ClickedFeature | null) => void,
   onPostcodeClick?: (postcode: string, coords: { longitude: number; latitude: number }) => void,
   onAgiClick?: (agiName: string) => boolean,
+  onCorridorClick?: (lng: number, lat: number) => void,
 ) {
   const [tooltip, setTooltip] = useState<TooltipInfo>(null);
   const [clickLocation, setClickLocation] = useState<{
@@ -30,6 +31,7 @@ export default function useMapInteractions(
   const onFeatureClickRef = useRef(onFeatureClick);
   const onPostcodeClickRef = useRef(onPostcodeClick);
   const onAgiClickRef = useRef(onAgiClick);
+  const onCorridorClickRef = useRef(onCorridorClick);
 
   useEffect(() => {
     onFeatureClickRef.current = onFeatureClick;
@@ -42,6 +44,10 @@ export default function useMapInteractions(
   useEffect(() => {
     onAgiClickRef.current = onAgiClick;
   }, [onAgiClick]);
+
+  useEffect(() => {
+    onCorridorClickRef.current = onCorridorClick;
+  }, [onCorridorClick]);
 
   useEffect(() => {
     const map = mapRef.current?.getMap();
@@ -120,6 +126,19 @@ export default function useMapInteractions(
         if (onAgiClickRef.current) {
           const consumed = onAgiClickRef.current(name);
           if (consumed) return;
+        }
+      }
+
+      // Corridor click: in rupture mode the corridor becomes a click target,
+      // and the click snaps to the nearest pre-computed rupture point.
+      if (onCorridorClickRef.current) {
+        const corridorFeatures = map.queryRenderedFeatures(event.point, {
+          layers: ["corridor-fill"],
+        });
+        if (corridorFeatures.length > 0) {
+          setClickLocation({ longitude: event.lngLat.lng, latitude: event.lngLat.lat });
+          onCorridorClickRef.current(event.lngLat.lng, event.lngLat.lat);
+          return;
         }
       }
 

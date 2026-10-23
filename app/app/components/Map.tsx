@@ -55,6 +55,7 @@ function boundsOfGeojson(gj: GeoJSON): [[number, number], [number, number]] | nu
 interface MapProps {
   layers: LayerVisibility;
   ruptureScenarioId?: string | null;
+  routeRuptureId?: string | null;
   onFlyTo?: (coords: { longitude: number; latitude: number }) => void;
   flyToTarget?: { longitude: number; latitude: number } | null;
   highlightLocation?: {
@@ -68,22 +69,27 @@ interface MapProps {
     coords: { longitude: number; latitude: number },
   ) => void;
   onAgiClick?: (agiName: string) => boolean;
+  onCorridorClick?: (lng: number, lat: number) => void;
 }
 
 export default function Map({
   layers,
   ruptureScenarioId,
+  routeRuptureId,
   flyToTarget,
   highlightLocation,
   onFeatureClick,
   onPostcodeClick,
   onAgiClick,
+  onCorridorClick,
 }: MapProps) {
   const mapRef = useRef<MapRef>(null);
   const [data, setData] = useState<Record<string, GeoJSON>>({});
   // Rupture contours load per scenario rather than up front: there are ten
   // of them and only one is shown at a time.
   const [ruptureData, setRuptureData] = useState<GeoJSON | null>(null);
+  // A route-wide rupture point selected by clicking the corridor.
+  const [routeRuptureData, setRouteRuptureData] = useState<GeoJSON | null>(null);
 
   const hasData = Object.keys(data).length > 0;
   const { tooltip, clickLocation } = useMapInteractions(
@@ -92,6 +98,7 @@ export default function Map({
     onFeatureClick,
     onPostcodeClick,
     onAgiClick,
+    onCorridorClick,
   );
 
   const onMapLoad = useCallback(async () => {
@@ -151,6 +158,30 @@ export default function Map({
     };
   }, [ruptureScenarioId]);
 
+  // Route-wide rupture point (clicked on the corridor): load its footprint.
+  useEffect(() => {
+    if (!routeRuptureId) {
+      setRouteRuptureData(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/rupture_route/${routeRuptureId}.geojson`,
+        );
+        if (!response.ok) throw new Error(String(response.status));
+        const json = await response.json();
+        if (!cancelled) setRouteRuptureData(json);
+      } catch {
+        if (!cancelled) setRouteRuptureData(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [routeRuptureId]);
+
   useEffect(() => {
     if (flyToTarget && mapRef.current) {
       const isMobile = window.innerWidth < 768;
@@ -163,11 +194,12 @@ export default function Map({
     }
   }, [flyToTarget]);
 
-  // When a rupture scenario loads, frame its footprint. Padding keeps the
-  // cloud clear of the layer panel on the left and the bottom sheet on mobile.
+  // When a rupture footprint loads, frame it. Padding keeps the cloud clear of
+  // the layer panel on the left and the bottom sheet on mobile.
   useEffect(() => {
-    if (!ruptureData || !mapRef.current) return;
-    const bounds = boundsOfGeojson(ruptureData);
+    const active = routeRuptureData ?? ruptureData;
+    if (!active || !mapRef.current) return;
+    const bounds = boundsOfGeojson(active);
     if (!bounds) return;
     const isMobile = window.innerWidth < 768;
     mapRef.current.fitBounds(bounds, {
@@ -177,7 +209,9 @@ export default function Map({
       maxZoom: 14,
       duration: 2000,
     });
-  }, [ruptureData]);
+  }, [routeRuptureData, ruptureData]);
+
+  const activeRuptureData = routeRuptureData ?? ruptureData;
 
   return (
     <div className="relative w-full h-full">
@@ -187,7 +221,12 @@ export default function Map({
         style={{ width: "100%", height: "100%" }}
         mapStyle={BASEMAP}
         onLoad={onMapLoad}
-        interactiveLayerIds={hasData && data.agi_sites ? ["agi-circles"] : []}
+        interactiveLayerIds={
+          [
+            hasData && data.agi_sites ? "agi-circles" : null,
+            onCorridorClick ? "corridor-fill" : null,
+          ].filter((id): id is string => id !== null)
+        }
         cursor="auto"
         onMouseEnter={() => {
           if (mapRef.current) {
@@ -506,8 +545,8 @@ export default function Map({
             {/* Layer 4b: Rupture CO2 cloud. Drawn above terrain layers but
                 below point markers so schools and AGIs stay clickable.
                 Thresholds are nested, so paint widest first. */}
-            {layers.rupture && ruptureData && (
-              <Source id="rupture" type="geojson" data={ruptureData}>
+            {layers.rupture && activeRuptureData && (
+              <Source id="rupture" type="geojson" data={activeRuptureData}>
                 <Layer
                   id="rupture-4pct-fill"
                   type="fill"
