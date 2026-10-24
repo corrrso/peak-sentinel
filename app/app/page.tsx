@@ -219,6 +219,19 @@ function HomeContent() {
           </div>
         </div>
 
+        {/* Rupture-mode hint banner */}
+        {layers.rupture && (
+          <div className="absolute top-16 md:top-3 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-1.5rem)] max-w-xl">
+            <div className="bg-black/85 backdrop-blur-sm border border-accent/30 rounded-lg px-4 py-2.5 text-center shadow-lg shadow-black/50">
+              <p className="text-xs md:text-sm text-gray-200 leading-snug">
+                Click any point on the pipeline path to simulate a rupture. On
+                the left panel, you&apos;ll find curated scenarios for specific
+                locations.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Desktop: layers top-left */}
         <div className="hidden md:flex absolute top-3 left-3 z-10 w-56 flex-col gap-3">
           <div className="bg-black/80 backdrop-blur-sm border border-white/10 rounded-lg p-3">
