@@ -48,6 +48,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", required=True, choices=sorted(SCENARIOS))
     ap.add_argument("--mode", default="fbr", choices=["fbr", "puncture"])
+    ap.add_argument(
+        "--hole-mm", type=float, default=100.0,
+        help="puncture hole diameter in millimetres. 100 mm is the current "
+             "design case; the earlier runs used 50 mm.",
+    )
     ap.add_argument("--weather", default="d5", choices=sorted(WEATHER))
     ap.add_argument("--twodee-bin", default=os.environ.get("TWODEE_BIN", str(DEFAULT_BIN)))
     ap.add_argument(
@@ -119,7 +124,7 @@ def main():
 
     p = load_pipeline_parameters(pressure_barg=args.pressure_barg)
     common = dict(
-        hole_diameter_m=None if args.mode == "fbr" else 0.05,
+        hole_diameter_m=None if args.mode == "fbr" else args.hole_mm / 1000.0,
         feed_rate_kgs=p["feed_rate_kgs"], valve_closure_s=p["valve_closure_s"],
         bin_s=args.bin_s,
         t_end_s=float(s["sim_s"]),

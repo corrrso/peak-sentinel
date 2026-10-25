@@ -33,7 +33,7 @@ interface RouteReport {
 
 function modeLabel(mode: string): string {
   return mode === "puncture"
-    ? "Small puncture (50 mm hole)"
+    ? "Puncture (100 mm hole)"
     : "Full break (pipe severed)";
 }
 

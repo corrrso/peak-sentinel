@@ -26,7 +26,7 @@ def main():
 
     p = load_pipeline_parameters()
     result = {}
-    for mode, hole in (("fbr", None), ("puncture", 0.05)):
+    for mode, hole in (("fbr", None), ("puncture", 0.10)):
         bins, meta = blowdown_series(
             p["p_pa"], p["t_k"], p["bore_m"], p["segment_length_m"],
             hole_diameter_m=hole,

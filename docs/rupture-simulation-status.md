@@ -28,11 +28,11 @@ temperature.
 | Arrowe Park | neutral 5 m/s | 0.60 | 2.0 km |
 | Arrowe Park | stable 2 m/s | 1.36 | 2.1 km |
 | Arrowe Park | south-westerly 4 m/s | 1.02 | 2.7 km |
-| Arrowe Park | 50 mm puncture, neutral | 0.002 | 0.1 km |
+| Arrowe Park | 100 mm puncture, neutral | 0.028 | 0.3 km |
 | Greasby | neutral 5 m/s | 0.72 | 3.8 km |
 | Greasby | stable 2 m/s | 0.89 | 3.8 km |
 | Greasby | south-westerly 4 m/s | 1.04 | 5.0 km |
-| Greasby | 50 mm puncture, neutral | 0.008 | 0.1 km |
+| Greasby | 100 mm puncture, neutral | 0.033 | 0.3 km |
 
 The full set of GeoJSON and reports is in `data/processed/rupture_scenarios/`.
 

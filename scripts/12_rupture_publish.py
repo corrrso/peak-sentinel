@@ -39,7 +39,7 @@ WEATHER_LABELS = {
 
 MODE_LABELS = {
     "fbr": "Full break (pipe severed)",
-    "puncture": "Small puncture (50 mm hole)",
+    "puncture": "Puncture (100 mm hole)",
 }
 
 # Variant suffixes are pressure sensitivity runs, not separate scenarios.
