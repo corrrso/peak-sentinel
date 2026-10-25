@@ -103,14 +103,15 @@ above.
 
 The corridor centreline is about 400 km once the feeder lines are included,
 which gives 405 points. Each is an 8 km domain at 20 m, worst-case weather
-(F2, calm night), full-bore, 7200 s. Two choices differ from the committed
-scenarios and are worth knowing:
+(F2, calm night), full-bore, 7200 s, with the same 20 m crater as the
+committed Arrowe Park scenarios. Two things are worth knowing:
 
-- **50 m crater patch, not 20 m.** The 20 m patch injects gas fast enough to
-  leave the shallow-layer regime, and on flat ground the gas piles up to over
-  100 m and hangs the solver. 50 m is a mid-range crater that stays stable
-  everywhere. It gives footprints of about 1.5 to 2.8 km2, roughly two to
-  three times the 20 m base case, which is consistent with the crater sweep.
+- **20 m crater, one cell per grid.** At 20 m resolution the crater is a single
+  cell, so on flat ground the gas can pile up and stall the solver. The runner
+  has a wall-clock timeout and re-runs any stalled point at 10 m resolution,
+  where the same crater covers 2x2 cells. Footprints run from about 0.4 km² in
+  the Peak District valleys to 4.1 km² on the flat coastal plain; a smaller
+  crater injects the same mass faster, so it does not simply shrink the result.
 - **Wind from the west only.** The footprints are for one wind direction.
   They show where the cloud goes in calm stable conditions, not the envelope
   of every wind direction.
@@ -118,7 +119,7 @@ scenarios and are worth knowing:
 ```bash
 python3 scripts/generate_rupture_points.py     # data/processed/rupture_points.json
 python3 scripts/download_missing_lidar.py      # corridor + 4 km buffer tiles
-python3 scripts/rupture_route_batch.py --workers 10   # ~24 hours, idempotent
+python3 scripts/rupture_route_batch.py --workers 8   # ~15 hours, idempotent
 python3 scripts/14_rupture_route_publish.py    # copies to app/public/data/rupture_route/
 ```
 
