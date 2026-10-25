@@ -129,17 +129,12 @@ export default function useMapInteractions(
         }
       }
 
-      // Corridor click: in rupture mode the corridor becomes a click target,
-      // and the click snaps to the nearest pre-computed rupture point.
+      // Rupture mode: any click on the map snaps to the nearest pre-computed
+      // rupture point, whether or not it lands on the drawn corridor.
       if (onCorridorClickRef.current) {
-        const corridorFeatures = map.queryRenderedFeatures(event.point, {
-          layers: ["corridor-fill"],
-        });
-        if (corridorFeatures.length > 0) {
-          setClickLocation({ longitude: event.lngLat.lng, latitude: event.lngLat.lat });
-          onCorridorClickRef.current(event.lngLat.lng, event.lngLat.lat);
-          return;
-        }
+        setClickLocation({ longitude: event.lngLat.lng, latitude: event.lngLat.lat });
+        onCorridorClickRef.current(event.lngLat.lng, event.lngLat.lat);
+        return;
       }
 
       const hasPropertyLayer = !!map.getLayer("property-circles");

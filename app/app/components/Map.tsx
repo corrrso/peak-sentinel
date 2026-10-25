@@ -70,6 +70,9 @@ interface MapProps {
   ) => void;
   onAgiClick?: (agiName: string) => boolean;
   onCorridorClick?: (lng: number, lat: number) => void;
+  /** Frame the selected footprint. False on mode entry, so the map does not
+   *  jump before the user has picked anything. */
+  frameRupture?: boolean;
 }
 
 export default function Map({
@@ -82,6 +85,7 @@ export default function Map({
   onPostcodeClick,
   onAgiClick,
   onCorridorClick,
+  frameRupture = true,
 }: MapProps) {
   const mapRef = useRef<MapRef>(null);
   const [data, setData] = useState<Record<string, GeoJSON>>({});
@@ -90,6 +94,9 @@ export default function Map({
   const [ruptureData, setRuptureData] = useState<GeoJSON | null>(null);
   // A route-wide rupture point selected by clicking the corridor.
   const [routeRuptureData, setRouteRuptureData] = useState<GeoJSON | null>(null);
+  // Which point the loaded contours belong to, so a new click does not frame
+  // the previous point's footprint while the new one is still downloading.
+  const [loadedRouteId, setLoadedRouteId] = useState<string | null>(null);
 
   const hasData = Object.keys(data).length > 0;
   const { tooltip, clickLocation } = useMapInteractions(
@@ -162,6 +169,7 @@ export default function Map({
   useEffect(() => {
     if (!routeRuptureId) {
       setRouteRuptureData(null);
+      setLoadedRouteId(null);
       return;
     }
     let cancelled = false;
@@ -172,9 +180,15 @@ export default function Map({
         );
         if (!response.ok) throw new Error(String(response.status));
         const json = await response.json();
-        if (!cancelled) setRouteRuptureData(json);
+        if (!cancelled) {
+          setRouteRuptureData(json);
+          setLoadedRouteId(routeRuptureId);
+        }
       } catch {
-        if (!cancelled) setRouteRuptureData(null);
+        if (!cancelled) {
+          setRouteRuptureData(null);
+          setLoadedRouteId(null);
+        }
       }
     })();
     return () => {
@@ -194,12 +208,20 @@ export default function Map({
     }
   }, [flyToTarget]);
 
-  // When a rupture footprint loads, frame it. Padding keeps the cloud clear of
-  // the layer panel on the left and the bottom sheet on mobile.
+  // When the user picks a footprint, frame it. Padding keeps the cloud clear
+  // of the layer panel on the left and the bottom sheet on mobile. A route
+  // point only frames once its own contours have loaded, so the map does not
+  // jump to the picker's default on the way.
   useEffect(() => {
-    const active = routeRuptureData ?? ruptureData;
-    if (!active || !mapRef.current) return;
-    const bounds = boundsOfGeojson(active);
+    const data = routeRuptureId
+      ? loadedRouteId === routeRuptureId
+        ? routeRuptureData
+        : null
+      : frameRupture
+        ? ruptureData
+        : null;
+    if (!data || !mapRef.current) return;
+    const bounds = boundsOfGeojson(data);
     if (!bounds) return;
     const isMobile = window.innerWidth < 768;
     mapRef.current.fitBounds(bounds, {
@@ -209,7 +231,7 @@ export default function Map({
       maxZoom: 14,
       duration: 2000,
     });
-  }, [routeRuptureData, ruptureData]);
+  }, [routeRuptureData, ruptureData, routeRuptureId, frameRupture, loadedRouteId]);
 
   const activeRuptureData = routeRuptureData ?? ruptureData;
 

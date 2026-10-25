@@ -75,6 +75,9 @@ function HomeContent() {
   // pre-computed point and shows its footprint in place of the picker's.
   const { findNearest } = useRuptureRoute();
   const [routeRupture, setRouteRupture] = useState<RoutePoint | null>(null);
+  // Only frame a footprint once the user has actually chosen one. Entering
+  // rupture mode leaves the current view alone.
+  const [frameRupture, setFrameRupture] = useState(false);
 
   const [flyToTarget, setFlyToTarget] = useState<{
     longitude: number;
@@ -104,6 +107,7 @@ function HomeContent() {
       // rupture recap owns the right-hand slot.
       setRiskResult(null);
       setClickedFeature(null);
+      setFrameRupture(false); // entering mode must not move the map
     } else {
       setRouteRupture(null); // route footprint belongs to rupture mode
     }
@@ -165,10 +169,17 @@ function HomeContent() {
       if (nearest) {
         setRouteRupture(nearest);
         setClickedFeature(null);
+        setFrameRupture(true);
       }
     },
     [findNearest],
   );
+
+  // Picking a curated scenario is a deliberate choice, so frame it.
+  const handleScenarioSelect = useCallback((id: string) => {
+    setRuptureId(id);
+    setFrameRupture(true);
+  }, []);
 
 
   return (
@@ -193,6 +204,7 @@ function HomeContent() {
             onPostcodeClick={handlePostcodeClick}
             onAgiClick={handleAgiClick}
             onCorridorClick={layers.rupture ? handleCorridorClick : undefined}
+            frameRupture={frameRupture}
           />
         </div>
 
@@ -247,7 +259,7 @@ function HomeContent() {
               <RupturePicker
                 scenarios={ruptureScenarios}
                 selectedId={activeRuptureId}
-                onSelect={setRuptureId}
+                onSelect={handleScenarioSelect}
               />
             </div>
           )}
@@ -331,7 +343,7 @@ function HomeContent() {
               <RupturePicker
                 scenarios={ruptureScenarios}
                 selectedId={activeRuptureId}
-                onSelect={setRuptureId}
+                onSelect={handleScenarioSelect}
               />
               {routeRupture ? (
                 <div className="border-t border-white/10 mt-3 pt-3">
