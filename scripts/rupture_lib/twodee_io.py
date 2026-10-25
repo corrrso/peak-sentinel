@@ -113,17 +113,17 @@ INP_TEMPLATE = """ VERSION
    OUTPUT_GRD_FILE_FORMAT = no
    OUTPUT_NC_FILE_FORMAT  = yes
    OUTPUT_DOMAIN          = yes
-   OUTPUT_Z0              = yes
-   OUTPUT_SOURCE          = yes
-   OUTPUT_METEO           = yes
-   OUTPUT_VELOCITY        = yes
-   OUTPUT_H               = yes
-   OUTPUT_RHO             = yes
-   OUTPUT_DOSE            = yes
+   OUTPUT_Z0              = {out_z0}
+   OUTPUT_SOURCE          = {out_source}
+   OUTPUT_METEO           = {out_meteo}
+   OUTPUT_VELOCITY        = {out_velocity}
+   OUTPUT_H               = {out_h}
+   OUTPUT_RHO             = {out_rho}
+   OUTPUT_DOSE            = {out_dose}
    OUTPUT_CONCENTRATION   = yes
      HEIGHTS_(M)          = 1.5
      CONCENTRATION_BG     = 420.
-   OUTPUT_Z_CRITICAL      = yes
+   OUTPUT_Z_CRITICAL      = {out_zcrit}
      CRITICAL_C_(%)       = 4 7 10
    OUTPUT_IMPACT          = no
    !
@@ -143,4 +143,16 @@ INP_TEMPLATE = """ VERSION
 
 
 def write_inp(path, cfg: dict) -> None:
+    """Write twodee.inp.
+
+    minimal_output drops every NetCDF field except the concentration time
+    series and its running maximum, which is all the footprint extraction
+    reads. On the 10 m grid the full field set made each run file several GB,
+    which thrashed the machine; the minimal set keeps it to a fraction of that.
+    """
+    cfg = dict(cfg)
+    minimal = bool(cfg.pop("minimal_output", False))
+    value = "no" if minimal else "yes"
+    for key in ("z0", "source", "meteo", "velocity", "h", "rho", "dose", "zcrit"):
+        cfg[f"out_{key}"] = value
     Path(path).write_text(INP_TEMPLATE.format(**cfg))

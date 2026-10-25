@@ -7,8 +7,14 @@ the 4/7/10% contours plus a report under data/processed/rupture_route/.
 The raw NetCDF run directory is deleted after each point to keep disk use
 bounded; only the contours and report are kept.
 
+The default 20 m crater matches the committed Arrowe Park / Greasby scenarios.
+At 20 m resolution that crater is a single grid cell, and on very flat ground
+(coastal plains) the gas piles up and the solver can hang. Those points are
+caught by a wall-clock timeout and re-run at 10 m resolution, where the same
+20 m crater spans 2x2 cells and stays stable.
+
 Usage:
-  python scripts/rupture_route_batch.py --workers 10 --weather f2
+  python scripts/rupture_route_batch.py --workers 10 --patch-m 20
 """
 
 import argparse
@@ -35,22 +41,103 @@ from scripts.rupture_lib.twodee_io import write_grd, write_inp, write_source, wr
 from scripts.utils import PROCESSED_DIR
 
 DOMAIN_M = 8000.0
-DX = 20.0
-NX = int(DOMAIN_M / DX)
+DEFAULT_DX = 20.0
+RETRY_DX = 10.0  # used only when the 20 m grid hangs on flat ground
 DEFAULT_BIN = Path(__file__).parent.parent / "third_party" / "twodee-2.3" / "src" / "twodee"
 
 
-def run_twodee(run_dir: Path, twodee_bin: str) -> str:
-    out = subprocess.run(
-        [twodee_bin, "twodee.inp"], cwd=run_dir, capture_output=True, text=True,
-    )
+class TWODEETimeout(Exception):
+    """TWODEE exceeded the wall-clock budget (usual cause: gas piling up)."""
+
+
+def run_twodee(run_dir: Path, twodee_bin: str, timeout_s: float) -> str:
+    try:
+        out = subprocess.run(
+            [twodee_bin, "twodee.inp"], cwd=run_dir,
+            capture_output=True, text=True, timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise TWODEETimeout(str(exc)) from exc
     if out.returncode != 0 or "ABNORMAL" in out.stdout or "NORMAL TERMINATION" not in out.stdout:
         raise RuntimeError(f"TWODEE failed:\n{out.stdout}\n{out.stderr}")
     return out.stdout
 
 
+def _simulate_at(
+    point, weather_name, twodee_bin, sim_s, out_s, bin_s, patch_m, out_dir,
+    dx, timeout_s,
+) -> dict:
+    name = point["id"]
+    e, n = point["e"], point["n"]
+    lng, lat = _TO_WGS84(e, n)
+
+    nx = int(round(DOMAIN_M / dx))
+    x0 = round(e - DOMAIN_M / 2)
+    y0 = round(n - DOMAIN_M / 2)
+    run_dir = PROCESSED_DIR / "rupture_runs" / name
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
+    (run_dir / "outfiles").mkdir(parents=True)
+
+    west, south = x0, y0
+    east = west + nx * dx
+    north = south + nx * dx
+    dem = dem_to_grd((west, south, east, north), dx, run_dir / "topography.grd")
+    write_grd(run_dir / "roughness.grd", np.full(dem.shape, 0.1),
+              west - dx / 2, south - dx / 2, dx)
+
+    p = load_pipeline_parameters()
+    common = dict(
+        hole_diameter_m=None, feed_rate_kgs=p["feed_rate_kgs"],
+        valve_closure_s=p["valve_closure_s"], bin_s=bin_s, t_end_s=float(sim_s),
+    )
+    bins, meta = blowdown_series_friction(
+        p["p_pa"], p["t_k"], p["bore_m"], p["segment_length_m"], **common,
+    )
+    released_frac = meta["total_released_kg"] / (meta["inventory_kg"] + p["feed_rate_kgs"] * p["valve_closure_s"])
+    write_source(run_dir / "source.dat", e, n, bins, patch_m=patch_m)
+    w = WEATHER[weather_name]
+    write_wind_uniform(run_dir / "wind.dat", w["u_ms"], w["v_ms"],
+                       w["t_ground_c"], w["t_ref_c"], sim_s)
+    write_inp(run_dir / "twodee.inp", {
+        "name": name, "x0": x0, "y0": y0, "nx": nx, "ny": nx, "dx": dx,
+        "sim_s": sim_s, "out_s": out_s,
+        "gas_temp_c": round(p["t_k"] - 273.15, 1),
+        "station_x": e, "station_y": n,
+        "minimal_output": True,  # only the concentration fields the extractor reads
+    })
+
+    run_twodee(run_dir, twodee_bin, timeout_s)
+
+    geojson, report = extract(
+        run_dir / "outfiles" / f"{name}.xy.nc",
+        e, n, e, n,  # no site-specific receptor for generic points
+        output_interval_s=out_s,
+    )
+    report["source_meta"] = meta
+    report["weather"] = weather_name
+    report["assumptions"] = p
+    report["resolution"] = {
+        "output_interval_s": out_s, "source_bin_s": bin_s, "grid_dx_m": dx,
+        "source_patch_m": patch_m, "sim_s": sim_s,
+        "mass_released_fraction": round(released_frac, 4),
+        "simulated_on_retry_grid": dx == RETRY_DX,
+    }
+    report["averaged_temperature_c"] = round(p["t_k"] - 273.15, 1)
+
+    (out_dir / f"{name}.geojson").write_text(json.dumps(geojson))
+    (out_dir / f"{name}_report.json").write_text(json.dumps(report, indent=1))
+    shutil.rmtree(run_dir)  # contours are extracted; drop the NetCDF
+
+    return {
+        "id": name, "e": e, "n": n, "lng": lng, "lat": lat,
+        "area_4pct_km2": report["footprint_area_km2"].get("4.0"),
+        "max_extent_m": report.get("max_extent_m"),
+    }
+
+
 def run_point(args: tuple) -> dict:
-    (point, weather_name, twodee_bin, sim_s, out_s, bin_s, patch_m, out_dir) = args
+    (point, weather_name, twodee_bin, sim_s, out_s, bin_s, patch_m, out_dir, dx, timeout_s) = args
     name = point["id"]
     e, n = point["e"], point["n"]
     lng, lat = _TO_WGS84(e, n)
@@ -68,66 +155,15 @@ def run_point(args: tuple) -> dict:
         return {"id": name, "e": e, "n": n, "lng": lng, "lat": lat,
                 "area_4pct_km2": area, "max_extent_m": max_extent}
 
-    x0 = round(e - DOMAIN_M / 2)
-    y0 = round(n - DOMAIN_M / 2)
-    run_dir = PROCESSED_DIR / "rupture_runs" / name
-    if run_dir.exists():
-        shutil.rmtree(run_dir)
-    (run_dir / "outfiles").mkdir(parents=True)
-
-    west, south = x0, y0
-    east = west + NX * DX
-    north = south + NX * DX
-    dem = dem_to_grd((west, south, east, north), DX, run_dir / "topography.grd")
-    write_grd(run_dir / "roughness.grd", np.full(dem.shape, 0.1),
-              west - DX / 2, south - DX / 2, DX)
-
-    p = load_pipeline_parameters()
-    common = dict(
-        hole_diameter_m=None, feed_rate_kgs=p["feed_rate_kgs"],
-        valve_closure_s=p["valve_closure_s"], bin_s=bin_s, t_end_s=float(sim_s),
-    )
-    bins, meta = blowdown_series_friction(
-        p["p_pa"], p["t_k"], p["bore_m"], p["segment_length_m"], **common,
-    )
-    released_frac = meta["total_released_kg"] / (meta["inventory_kg"] + p["feed_rate_kgs"] * p["valve_closure_s"])
-    write_source(run_dir / "source.dat", e, n, bins, patch_m=patch_m)
-    w = WEATHER[weather_name]
-    write_wind_uniform(run_dir / "wind.dat", w["u_ms"], w["v_ms"],
-                       w["t_ground_c"], w["t_ref_c"], sim_s)
-    write_inp(run_dir / "twodee.inp", {
-        "name": name, "x0": x0, "y0": y0, "nx": NX, "ny": NX, "dx": DX,
-        "sim_s": sim_s, "out_s": out_s,
-        "gas_temp_c": round(p["t_k"] - 273.15, 1),
-        "station_x": e, "station_y": n,
-    })
-
-    run_twodee(run_dir, twodee_bin)
-
-    geojson, report = extract(
-        run_dir / "outfiles" / f"{name}.xy.nc",
-        e, n, e, n,  # no site-specific receptor for generic points
-        output_interval_s=out_s,
-    )
-    report["source_meta"] = meta
-    report["weather"] = weather_name
-    report["assumptions"] = p
-    report["resolution"] = {
-        "output_interval_s": out_s, "source_bin_s": bin_s, "grid_dx_m": DX,
-        "source_patch_m": patch_m, "sim_s": sim_s,
-        "mass_released_fraction": round(released_frac, 4),
-    }
-    report["averaged_temperature_c"] = round(p["t_k"] - 273.15, 1)
-
-    (out_dir / f"{name}.geojson").write_text(json.dumps(geojson))
-    (out_dir / f"{name}_report.json").write_text(json.dumps(report, indent=1))
-    shutil.rmtree(run_dir)  # contours are extracted; drop the NetCDF
-
-    return {
-        "id": name, "e": e, "n": n, "lng": lng, "lat": lat,
-        "area_4pct_km2": report["footprint_area_km2"].get("4.0"),
-        "max_extent_m": report.get("max_extent_m"),
-    }
+    try:
+        return _simulate_at(point, weather_name, twodee_bin, sim_s, out_s, bin_s,
+                            patch_m, out_dir, dx, timeout_s)
+    except TWODEETimeout:
+        # Very flat ground can stall the 20 m grid. Re-run on the 10 m grid,
+        # where the same 20 m crater covers 2x2 cells and stays stable.
+        print(f"NOTE {name}: timeout at {dx:.0f} m, retrying at {RETRY_DX:.0f} m", flush=True)
+        return _simulate_at(point, weather_name, twodee_bin, sim_s, out_s, bin_s,
+                            patch_m, out_dir, RETRY_DX, timeout_s * 4)
 
 
 def main() -> None:
@@ -139,26 +175,31 @@ def main() -> None:
     ap.add_argument("--out-s", type=int, default=60)
     ap.add_argument("--bin-s", type=float, default=30.0)
     ap.add_argument(
-        "--patch-m", type=float, default=50.0,
-        help="width of the square crater the gas escapes through. The 20 m "
-             "patch used for the committed scenarios injects gas fast enough "
-             "to leave the shallow-layer regime on flat terrain (coastal "
-             "plains pile the gas up to >100 m and hang the solver). 50 m is "
-             "a mid-range crater that stays numerically stable everywhere.",
+        "--patch-m", type=float, default=20.0,
+        help="width of the square crater the gas escapes through. The default "
+             "20 m matches the committed Arrowe Park / Greasby scenarios.",
+    )
+    ap.add_argument("--dx", type=float, default=DEFAULT_DX)
+    ap.add_argument(
+        "--timeout-s", type=float, default=7200.0,
+        help="wall-clock budget per point. Points that exceed it (flat ground "
+             "stalling the solver) are retried at 10 m resolution.",
     )
     ap.add_argument("--limit", type=int, default=None, help="run only the first N points")
     ap.add_argument("--points-file", default=None, help="override the points file (testing)")
+    ap.add_argument("--out-dir", default=None, help="override the output directory (testing)")
     args = ap.parse_args()
 
     points_file = args.points_file or str(PROCESSED_DIR / "rupture_points.json")
     points = json.loads(Path(points_file).read_text())
     if args.limit:
         points = points[: args.limit]
-    out_dir = PROCESSED_DIR / "rupture_route"
-    out_dir.mkdir(exist_ok=True)
+    out_dir = Path(args.out_dir) if args.out_dir else PROCESSED_DIR / "rupture_route"
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     jobs = [
-        (p, args.weather, args.twodee_bin, args.sim_s, args.out_s, args.bin_s, args.patch_m, out_dir)
+        (p, args.weather, args.twodee_bin, args.sim_s, args.out_s, args.bin_s,
+         args.patch_m, out_dir, args.dx, args.timeout_s)
         for p in points
     ]
     results = []
