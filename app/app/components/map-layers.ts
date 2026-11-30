@@ -102,7 +102,23 @@ export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
     color: "#22C55E",
     detail: (p) => {
       const name = p.name || p.SSSI_NAME || "";
-      const type = String(p.constraint_type || p.designation || "").toUpperCase();
+      const codes = String(p.constraint_type || p.designation || "")
+        .split(",")
+        .map((code) => code.trim())
+        .filter(Boolean);
+      const labels: Record<string, string> = {
+        sac: "Special Area of Conservation",
+        spa: "Special Protection Area",
+        ramsar: "Ramsar site",
+        sssi: "SSSI",
+        nnr: "National Nature Reserve",
+        lnr: "Local Nature Reserve",
+        ancient_woodland: "Ancient woodland",
+        national_park: "National Park",
+      };
+      const type = codes
+        .map((code) => labels[code] ?? code.toUpperCase())
+        .join(", ");
       return name ? `${type}: ${name}` : type || "Environmental designation";
     },
   },

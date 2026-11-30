@@ -34,6 +34,10 @@ SCOPING_REFS = {
     "property": ["4.22"],
     "env_sssi": ["3.5", "3.6"],
     "env_sac": ["3.5", "3.6", "3.7"],
+    "env_spa": ["3.5", "3.6", "3.7"],
+    "env_ramsar": ["3.5", "3.6", "3.7"],
+    "env_nnr": ["3.5", "3.6"],
+    "env_lnr": ["3.5", "3.6"],
     "env_ancient_woodland": ["3.9", "3.10"],
     "env_national_park": ["3.11"],
     "schools": ["4.9", "4.10"],
@@ -74,18 +78,20 @@ def collect_scoping_refs(distance_m, in_sink, in_viewshed, has_depreciation,
     return sorted(set(refs))
 
 
-def find_nearby_env_features(pt, env_bng, radius_m):
+def find_nearby_env_features(pt, env_index, radius_m):
     """Find environmental designations within radius_m of a point.
 
-    Uses vectorized distance computation per dataset rather than
-    iterating over individual rows.
+    Each dataset carries a spatial index. The old version measured the point
+    against every designation, which was fine for a few hundred polygons and
+    far too slow once SPA, Ramsar, NNR and LNR were added.
     """
     nearby = []
-    for key, gdf_bng in env_bng.items():
-        dists = gdf_bng.geometry.distance(pt)
-        close_mask = dists < radius_m
-        for idx in gdf_bng[close_mask].index:
-            nearby.append(f"{key}: {gdf_bng.loc[idx].get('name', 'Unknown')}")
+    search = pt.buffer(radius_m, quad_segs=64)
+    for key, (gdf_bng, sindex) in env_index.items():
+        for pos in sindex.query(search, predicate="intersects"):
+            geom = gdf_bng.geometry.iloc[pos]
+            if geom.distance(pt) < radius_m:
+                nearby.append(f"{key}: {gdf_bng.iloc[pos].get('name', 'Unknown')}")
     return nearby
 
 
@@ -126,6 +132,9 @@ def main():
     schools_bng = to_bng(schools) if schools is not None and len(schools) > 0 else None
 
     env_bng = {key: to_bng(gdf) for key, gdf in env_datasets.items()}
+    env_index = {
+        key: (gdf, gdf.sindex) for key, gdf in env_bng.items()
+    }
 
     # ── 3. Build per-postcode index ───────────────────────────────────────
     print("\nBuilding postcode index...")
@@ -154,8 +163,8 @@ def main():
             close = school_dists[school_dists < NEARBY_RADIUS_M]
             nearby_schools = schools_bng.loc[close.index, "name"].tolist()
 
-        # Nearby environmental designations (within 1km, vectorized per dataset)
-        nearby_env = find_nearby_env_features(pt, env_bng, NEARBY_RADIUS_M)
+        # Nearby environmental designations (within 1km, spatial index)
+        nearby_env = find_nearby_env_features(pt, env_index, NEARBY_RADIUS_M)
 
         # Risk classification
         distance_m = row["distance_m"]

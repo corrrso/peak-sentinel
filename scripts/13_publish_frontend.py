@@ -14,6 +14,12 @@ which is about 11cm and far below what the map can draw. That takes roughly
 40% off the larger layers without touching the full-precision files in
 data/processed.
 
+The combined protected-sites layer is also simplified by ~2m before snapping.
+It carries eight designation types and the raw geometry was 36MB, which is too
+much to load before the map appears. At the zooms the map uses, 2m is well
+below one pixel. The single union fill used behind the per-site outlines gets
+the same treatment.
+
 Snapping uses shapely's set_precision rather than rounding each coordinate.
 Rounding independently can push neighbouring vertices across each other and
 turn a valid polygon into a self-intersecting one, which it did to the
@@ -43,6 +49,13 @@ MIRRORED_SUFFIXES = {".geojson", ".json"}
 
 # ~11cm at UK latitudes. The map draws at metre scale at best.
 COORD_GRID_DEG = 1e-6
+
+# Display-only simplification for the layer that carries all eight statutory
+# designations. About 2m, which is sub-pixel at the map's zoom levels.
+SIMPLIFY_DEG = {
+    "env_constraints.geojson": 2e-5,
+    "env_constraints_fill.geojson": 2e-5,
+}
 
 
 def snapped(geometry):
@@ -81,6 +94,11 @@ def main():
         if src.suffix == ".geojson":
             # Read and rewrite rather than copy so coordinates get snapped.
             gdf = gpd.read_file(src)
+            tolerance = SIMPLIFY_DEG.get(src.name)
+            if tolerance:
+                gdf["geometry"] = gdf.geometry.simplify(
+                    tolerance, preserve_topology=True
+                )
             gdf["geometry"] = gdf.geometry.apply(snapped)
             gdf.to_file(dest, driver="GeoJSON")
         else:

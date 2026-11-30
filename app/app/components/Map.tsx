@@ -117,6 +117,7 @@ export default function Map({
       "agi_sites",
       "route_sections",
       "env_constraints",
+      "env_constraints_fill",
       "topo_sinks",
       "schools",
       "property_impact",
@@ -438,56 +439,75 @@ export default function Map({
             )}
             {/* Layer 2: Environmental */}
             {layers.environmental && data.env_constraints && (
-              <Source id="env" type="geojson" data={data.env_constraints}>
-                <Layer
-                  id="env-fill"
-                  type="fill"
-                  paint={{
-                    "fill-color": "#22C55E",
-                    "fill-opacity": [
-                      "interpolate",
-                      ["linear"],
-                      ["zoom"],
-                      10,
-                      0.06,
-                      13,
-                      0.2,
-                    ],
-                  }}
-                />
-                <Layer
-                  id="env-line"
-                  type="line"
-                  paint={{
-                    "line-color": "#22C55E",
-                    "line-opacity": [
-                      "interpolate",
-                      ["linear"],
-                      ["zoom"],
-                      10,
-                      0.3,
-                      13,
-                      0.7,
-                    ],
-                    "line-width": 1,
-                  }}
-                />
-                <Layer
-                  id="env-label"
-                  type="symbol"
-                  minzoom={11}
-                  layout={{
-                    "text-field": ["get", "name"],
-                    "text-size": 10,
-                    "text-allow-overlap": false,
-                  }}
-                  paint={{
-                    "text-color": "#22C55E",
-                    "text-halo-color": "#000",
-                    "text-halo-width": 1,
-                  }}
-                />
-              </Source>
+              <>
+                {/* One union fill means overlapping designations do not stack
+                    into darker patches. The per-site source below still owns
+                    the outlines, labels and click handling. */}
+                {data.env_constraints_fill && (
+                  <Source id="env-fill-union" type="geojson" data={data.env_constraints_fill}>
+                    <Layer
+                      id="env-fill-union"
+                      type="fill"
+                      paint={{
+                        "fill-color": "#22C55E",
+                        "fill-opacity": [
+                          "interpolate",
+                          ["linear"],
+                          ["zoom"],
+                          10,
+                          0.06,
+                          13,
+                          0.2,
+                        ],
+                      }}
+                    />
+                  </Source>
+                )}
+                <Source id="env" type="geojson" data={data.env_constraints}>
+                  {/* Near-zero rather than zero: the layer still has to be
+                      queryable so clicking a filled area opens the site card. */}
+                  <Layer
+                    id="env-fill"
+                    type="fill"
+                    paint={{
+                      "fill-color": "#22C55E",
+                      "fill-opacity": 0.01,
+                    }}
+                  />
+                  <Layer
+                    id="env-line"
+                    type="line"
+                    paint={{
+                      "line-color": "#22C55E",
+                      "line-opacity": [
+                        "interpolate",
+                        ["linear"],
+                        ["zoom"],
+                        10,
+                        0.3,
+                        13,
+                        0.7,
+                      ],
+                      "line-width": 1,
+                    }}
+                  />
+                  <Layer
+                    id="env-label"
+                    type="symbol"
+                    minzoom={11}
+                    layout={{
+                      "text-field": ["get", "name"],
+                      "text-size": 10,
+                      "text-allow-overlap": false,
+                    }}
+                    paint={{
+                      "text-color": "#22C55E",
+                      "text-halo-color": "#000",
+                      "text-halo-width": 1,
+                    }}
+                  />
+                </Source>
+              </>
             )}
 
             {/* Layer 3: Visual Impact */}

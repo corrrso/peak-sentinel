@@ -45,7 +45,7 @@ def buffer_meters(gdf, distance):
 
 
 def clip_to_corridor(gdf, corridor_gdf, buffer_km=2.0):
-    """Clip features to within buffer_km of the corridor polygon."""
+    """Keep whole features that intersect the buffer around the corridor."""
     corridor_bng = to_bng(corridor_gdf)
     buffered = corridor_bng.copy()
     buffered["geometry"] = buffered.geometry.buffer(buffer_km * 1000)
