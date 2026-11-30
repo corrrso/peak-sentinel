@@ -15,6 +15,7 @@ Input:  data/processed/postcodes.geojson
 Output: data/processed/property_impact.geojson
 """
 
+import argparse
 import sys
 import math
 from pathlib import Path
@@ -23,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import geopandas as gpd
 import pandas as pd
+from shapely.prepared import prep
 import requests
 import json
 import time
@@ -37,6 +39,10 @@ ECON_DIR.mkdir(parents=True, exist_ok=True)
 
 # HM Land Registry Price Paid Data API
 LR_API = "https://landregistry.data.gov.uk/data/ppi/transaction-record.json"
+
+# Set by --offline. Missing outcodes then take the regional fallback instead
+# of retrying the slow linked-data endpoint, which can hang for minutes.
+OFFLINE = False
 
 # Fallback regional averages (ONS House Price Statistics, March 2024)
 REGIONAL_FALLBACKS = {
@@ -134,6 +140,9 @@ def fetch_outcode_average(outcode, min_year=2023):
             return int(sorted(prices)[len(prices) // 2])
         # Empty cache from an earlier failed run: retry instead of trusting it.
 
+    if OFFLINE:
+        return None
+
     all_prices = []
     gave_up = False
     page = 0
@@ -190,6 +199,17 @@ def get_fallback_price(postcode):
 
 
 def main():
+    global OFFLINE
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="use only cached Land Registry data and take the regional "
+             "fallback for missing outcodes",
+    )
+    args = parser.parse_args()
+    OFFLINE = args.offline
+
     print("=== 07_economic.py ===\n")
 
     # ── 1. Load data ──────────────────────────────────────────────────────
@@ -226,6 +246,10 @@ def main():
 
     vs_union = to_bng(viewshed).union_all() if len(viewshed) > 0 else None
     sinks_union = to_bng(sinks).union_all() if len(sinks) > 0 else None
+    # The viewshed is a large multi-part polygon; prepared geometry makes the
+    # 24,000 point-in-polygon tests practical.
+    vs_prepared = prep(vs_union) if vs_union else None
+    sinks_prepared = prep(sinks_union) if sinks_union else None
 
     # ── 4. Compute per-postcode metrics ───────────────────────────────────
     print("\nComputing property impact (3 scenarios) for each postcode...")
@@ -234,8 +258,8 @@ def main():
         pt = row.geometry
         postcode = row["postcode"]
         distance_m = pt.distance(corridor_union)
-        in_viewshed = pt.within(vs_union) if vs_union else False
-        in_sink = pt.within(sinks_union) if sinks_union else False
+        in_viewshed = bool(vs_prepared.contains(pt)) if vs_prepared else False
+        in_sink = bool(sinks_prepared.contains(pt)) if sinks_prepared else False
 
         oc = postcode.split()[0] if " " in postcode else postcode[:3]
         avg_price = outcode_prices.get(oc, get_fallback_price(postcode))

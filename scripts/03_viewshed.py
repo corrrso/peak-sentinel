@@ -1,15 +1,16 @@
 """
 03_viewshed.py — Viewshed analysis for AGI visibility.
 
-Computes where the Potential Coastal AGI Location's 50m vent stack would be visible from,
-using line-of-sight analysis on the DEM. This is the most visually
-impactful AGI — visible across much of the Wirral peninsula.
+Computes where the Coastal AGI's vent stack would be visible from, using
+line-of-sight analysis on the DEM. The November 2026 consultation reduced the
+proposed stack from 50m to a maximum of 10m, which is the height modelled here.
 
 Input:  DEM tiles (LIDAR 1m, downsampled)
         data/processed/agi_sites.geojson
 Output: data/processed/viewshed_coastal.geojson
 """
 
+import math
 import sys
 from pathlib import Path
 
@@ -19,7 +20,8 @@ import numpy as np
 import rasterio
 from rasterio.merge import merge
 from rasterio.features import shapes
-from shapely.geometry import box, shape
+from shapely.geometry import MultiPolygon, Polygon, box, shape
+from shapely.ops import unary_union
 import geopandas as gpd
 from pyproj import Transformer
 
@@ -29,7 +31,7 @@ from scripts.utils import (
 )
 
 VIEWSHED_RADIUS_M = 10000  # 10km analysis radius
-TARGET_HEIGHT_M = 50       # Potential Coastal AGI Location vent stack
+TARGET_HEIGHT_M = 10       # Coastal AGI vent stack (maximum)
 OBSERVER_HEIGHT_M = 1.7    # Person standing
 DOWNSAMPLE = 10            # ~10m resolution for speed
 NODATA = -9999
@@ -37,74 +39,56 @@ NODATA = -9999
 
 def compute_viewshed(dem, target_row, target_col, target_height,
                      observer_height, max_dist_cells):
-    """
-    Binary viewshed: for each cell, check if line-of-sight from observer
-    (at ground + observer_height) to target (at ground + target_height)
-    is unobstructed.
+    """Binary viewshed from the AGI stack to an observer at ground level.
+
+    Walks outward along a fan of azimuths and keeps the highest terrain slope
+    seen so far. A cell is visible when its observer eye is above that horizon;
+    the cell then raises the horizon for everything behind it. This is the
+    standard radial viewshed and is O(radius) per azimuth instead of checking
+    every cell against every other cell.
     """
     rows, cols = dem.shape
     visible = np.zeros((rows, cols), dtype=np.uint8)
 
     target_elev = dem[target_row, target_col] + target_height
+    if target_elev <= NODATA + 1000:
+        return visible
 
-    for r in range(max(0, target_row - max_dist_cells),
-                   min(rows, target_row + max_dist_cells + 1)):
-        for c in range(max(0, target_col - max_dist_cells),
-                       min(cols, target_col + max_dist_cells + 1)):
-            dr = r - target_row
-            dc = c - target_col
-            dist_cells = (dr * dr + dc * dc) ** 0.5
+    # 7200 azimuths put a sample roughly every 0.9 cells at the 10 km edge.
+    n_azimuths = 7200
+    for k in range(n_azimuths):
+        theta = 2 * math.pi * k / n_azimuths
+        dx = math.cos(theta)
+        dy = math.sin(theta)
+        max_slope = -math.inf
 
-            if dist_cells > max_dist_cells or dist_cells < 1:
+        for r in range(1, max_dist_cells + 1):
+            row = int(round(target_row + dy * r))
+            col = int(round(target_col + dx * r))
+            if row < 0 or row >= rows or col < 0 or col >= cols:
+                break
+
+            terrain = dem[row, col]
+            if terrain <= NODATA + 1000:
                 continue
 
-            if dem[r, c] <= NODATA + 1000:  # nodata
-                continue
-
-            observer_elev = dem[r, c] + observer_height
-
-            if is_visible(dem, target_row, target_col, target_elev,
-                          r, c, observer_elev):
-                visible[r, c] = 1
+            terrain_slope = (terrain - target_elev) / r
+            eye_slope = (terrain + observer_height - target_elev) / r
+            if eye_slope >= max_slope:
+                visible[row, col] = 1
+            if terrain_slope > max_slope:
+                max_slope = terrain_slope
 
     return visible
-
-
-def is_visible(dem, r1, c1, elev1, r2, c2, elev2):
-    """Check if there's clear line-of-sight between two points."""
-    dr = r2 - r1
-    dc = c2 - c1
-    steps = max(abs(dr), abs(dc))
-    if steps == 0:
-        return True
-
-    for i in range(1, steps):
-        frac = i / steps
-        ri = int(r1 + dr * frac)
-        ci = int(c1 + dc * frac)
-
-        if ri < 0 or ri >= dem.shape[0] or ci < 0 or ci >= dem.shape[1]:
-            continue
-
-        terrain_elev = dem[ri, ci]
-        if terrain_elev <= NODATA + 1000:  # nodata
-            continue
-
-        los_elev = elev1 + (elev2 - elev1) * frac
-
-        if terrain_elev > los_elev:
-            return False
-
-    return True
 
 
 def main():
     print("=== 03_viewshed.py ===\n")
 
-    # ── 1. Load Potential Coastal AGI Location position ───────────────────────────────────────
+    # ── 1. Load the Coastal AGI position ──────────────────────────────────
     agi = load_geojson(PROCESSED_DIR / "agi_sites.geojson")
     coastal = agi[agi["type"] == "coastal"].iloc[0]
-    print(f"Potential Coastal AGI Location: {coastal['name']}")
+    print(f"Coastal AGI: {coastal['name']}")
     print(f"  Position: {coastal.geometry.x:.4f}, {coastal.geometry.y:.4f}")
     print(f"  Stack height: {TARGET_HEIGHT_M}m")
 
@@ -132,7 +116,7 @@ def main():
     print(f"\n{len(relevant_tifs)} LIDAR tiles within {VIEWSHED_RADIUS_M/1000:.0f}km of AGI")
 
     if not relevant_tifs:
-        print("ERROR: No DEM tiles cover the Potential Coastal AGI Location area.")
+        print("ERROR: No DEM tiles cover the Coastal AGI area.")
         return
 
     datasets = [rasterio.open(t) for t in relevant_tifs]
@@ -185,7 +169,7 @@ def main():
                 polys.append({
                     "geometry": poly,
                     "area_km2": round(poly.area / 1e6, 2),
-                    "target": "Potential Coastal AGI Location (50m stack)",
+                    "target": "Coastal AGI (10m stack)",
                     "observer_height_m": OBSERVER_HEIGHT_M,
                     "analysis_radius_km": VIEWSHED_RADIUS_M / 1000,
                 })
@@ -193,7 +177,31 @@ def main():
     print(f"  {len(polys)} viewshed polygons")
 
     if polys:
-        vs_gdf = gpd.GeoDataFrame(polys, crs=mosaic_crs)
+        # Dissolve the ray-sampled cells into one geometry. Keeping 1,500
+        # separate polygons made the frontend layer large and the per-postcode
+        # point-in-polygon test very slow.
+        merged = unary_union([p["geometry"] for p in polys])
+        print(f"  dissolved area: {merged.area / 1e6:.2f} km²")
+
+        # Drop only sub-metre sliver holes. Larger holes are real terrain
+        # shadows and must stay, or the layer overstates visibility.
+        if merged.geom_type == "Polygon":
+            parts = [merged]
+        else:
+            parts = list(merged.geoms)
+        cleaned = []
+        for part in parts:
+            holes = [ring for ring in part.interiors
+                     if Polygon(ring).area >= 1.0]
+            cleaned.append(Polygon(part.exterior, holes))
+        merged = MultiPolygon(cleaned) if len(cleaned) > 1 else cleaned[0]
+        vs_gdf = gpd.GeoDataFrame([{
+            "area_km2": round(merged.area / 1e6, 2),
+            "target": "Coastal AGI (10m stack)",
+            "observer_height_m": OBSERVER_HEIGHT_M,
+            "analysis_radius_km": VIEWSHED_RADIUS_M / 1000,
+            "geometry": merged,
+        }], crs=mosaic_crs)
         save_geojson(vs_gdf, PROCESSED_DIR / "viewshed_coastal.geojson")
     else:
         empty = gpd.GeoDataFrame(

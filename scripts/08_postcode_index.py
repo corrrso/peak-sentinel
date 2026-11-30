@@ -113,7 +113,7 @@ def main():
         # env_conflicts is a summary, and env_constraints is the concatenation
         # of the per-designation files below. Loading either would report every
         # designation twice and double the distance work.
-        if key in ("conflicts", "constraints"):
+        if key in ("conflicts", "constraints", "constraints_fill"):
             continue
         gdf = load_geojson(ef)
         if len(gdf) > 0:

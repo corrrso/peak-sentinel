@@ -16,23 +16,21 @@ The Python pipeline in `scripts/` transforms raw geospatial data into GeoJSON + 
 
 ### Current geographic scope
 
-The corridor is Peak Cluster's **DEF2B updated project boundary**, published in September 2026. It runs the full route from Leasowe (Wirral coast) through Cheshire to the Peak District and Cauldon (Staffordshire), and covers the permanent elements of the project: about 29.7 km² in a corridor roughly 100m wide.
+The corridor is Peak Cluster's **November 2026 project boundary**, published for the consultation that opened on 12 November 2026. It runs the full route from Leasowe (Wirral coast) through Cheshire to the Peak District and Cauldon (Staffordshire), and covers about 35.6 km². It is the maximum area within which permanent infrastructure and temporary construction, access and mitigation works may be located, so it is wider than the permanent pipeline corridor alone.
 
-The superseded **DEF1 phase 1 scoping boundary** (122.3 km², unchanged since the phase 1 consultation) is kept as a reference layer. It is much wider because it also covers land needed temporarily for construction, access roads and compounds, and the phase 1 AGI search areas.
+The superseded **DEF1 phase 1 scoping boundary** (122.3 km², unchanged since the phase 1 consultation) remains in `data/manual/scoping_boundary_official.geojson` for provenance and comparison. It is no longer drawn on the map.
 
-The corridor lives in `data/manual/corridor_aligned.geojson` (1 MultiPolygon feature). All downstream scripts derive their extent from that file. DEF1 is in `data/manual/scoping_boundary_official.geojson`, and the 13 DEF1 to DEF2B change polygons are in `data/manual/def2b_changes.geojson`.
-
-The September 2026 update publishes **no AGI search areas and no project sections**. AGI locations were explicitly excluded from DEF2B and go to consultation in November 2026 (Staffordshire, Derbyshire and Cheshire) and January 2027 (Wirral), so the AGI list still holds the phase 1 positions. The one AGI change is a removal: the North Feeder AGI went with its search area, and the connection point moved back to the Tunstead AGI. The ten route sections in `data/manual/route_sections_official.geojson` are phase 1 artefacts with no DEF2B replacement, and sections 1, 2 and 3 are defined by the removed North Feeder AGI.
+The corridor lives in `data/manual/corridor_aligned.geojson` (1 MultiPolygon feature). All downstream scripts derive their extent from that file. The November map also publishes eight AGIs, eleven BVSs and nine project sections, in `data/manual/agi_sites_official.geojson`, `data/manual/bvs_sites_official.geojson` and `data/manual/route_sections_official.geojson`. Construction compounds, laydown areas, access routes and trenchless working areas are in `data/manual/construction_official.geojson`, and the cultural-heritage designations are in `data/manual/cultural_heritage_official.geojson` and `data/manual/listed_buildings_official.geojson`. The construction and heritage inputs are clipped to a 3 km buffer around the project boundary. The September 2026 DEF1 to DEF2B change polygons are retained in `data/manual/def2b_changes.geojson` as historical provenance but are no longer part of the pipeline output.
 
 ### Pipeline steps
 
-0. **`00_fetch_boundaries.py`** — Downloads the DEF1 scoping boundary, the DEF2B updated project boundary and the DEF1 to DEF2B change polygons from Peak Cluster's September 2026 FeatureServer into `data/manual/`. Caches raw responses in `data/raw/peak_cluster/`.
-1. **`01_corridor.py`** — Dissolves the DEF2B corridor, creates 500m/1km/2km buffers, emits 9 AGI sites and estimated BVS positions at ~16km intervals. Carries the DEF1 boundary and the change polygons through as frontend layers and labels the ten phase 1 route sections.
-2. **`02_dem_sinks.py`** — Priority-flood sink filling on LIDAR DEM (downsampled to ~10m). Identifies depressions >1.5m deep and >500m² where CO2 could pool. Requires LIDAR tiles in `data/raw/dem/lidar_composite_1m/`. When they are absent it re-clips the committed `topo_sinks.geojson` to the current corridor buffer rather than re-running detection.
-3. **`03_viewshed.py`** — Line-of-sight from Coastal AGI 50m vent stack within 10km radius. Currently only analyses the Coastal AGI, whose position is unchanged by the September 2026 update.
+0. **`00_fetch_boundaries.py`** — Downloads the November 2026 project boundary, the DEF1 scoping boundary, the eight AGIs, eleven BVSs and nine sections from the `Peak_Cluster_Nov26_AGOL_Project_Info` FeatureServer, then the construction layers from `Peak_Cluster_Nov26_AGOL_Construction` and the heritage layers from `Peak_Cluster_Nov26_AGOL_Cultural_Heritage`, into `data/manual/`. The listed-buildings layer is paginated. Construction and heritage are clipped to 3 km around the boundary. Caches raw responses in `data/raw/peak_cluster/nov26/`. The project and construction services are shared through ArcGIS Online proxies and return 403 without the Experience Builder referer.
+1. **`01_corridor.py`** — Dissolves the November boundary, creates 500m/1km/2km buffers, publishes the eight AGIs and eleven BVSs with their published footprints, and writes the nine consultation sections for the postcode index. The section polygons are no longer drawn on the map. It adds area fields to the construction and heritage polygons and a distance-to-boundary field to the listed buildings. It also removes the processed DEF1 and change layers from the superseded September map.
+2. **`02_dem_sinks.py`** — Priority-flood sink filling on LIDAR DEM (downsampled to ~10m). Identifies depressions >1.5m deep and >500m² where CO2 could pool. Requires LIDAR tiles in `data/raw/dem/lidar_composite_1m/`. When they are absent it re-clips the committed `topo_sinks.geojson` to the current corridor buffer rather than re-running detection. Pass `--reclip` to use that path when only the project boundary has changed.
+3. **`03_viewshed.py`** — Line-of-sight from the Coastal AGI's 10m vent stack within a 10km radius. The November 2026 proposal reduced the stack from 50m to a maximum of 10m, and the model uses that height.
 4. **`05_constraints.py`** — Downloads SAC, SPA and Ramsar (15km), SSSI, NNR and LNR (5km), plus Ancient Woodland and National Park, from Natural England's ArcGIS REST API. Whole site boundaries are kept. Designations that describe the same site are dissolved into one polygon, and the frontend fills a single union behind the outlines so overlaps do not darken. Liverpool Bay SPA is held in `env_spa.geojson` but left out of the filled map layer because it covers 2,527 km² of open sea. Identifies direct intersections and concatenates everything into `env_constraints.geojson` for the frontend. Caches raw responses by designation and buffer in `data/raw/natural_england/`.
 5. **`06_social.py`** — Schools from the Get Information About Schools establishment register (clipped to 2km). The old public `edubasealldata.csv` endpoint returns HTTP 500 now, so the script drives GIAS's generate-then-download flow instead. Postcode centroids via postcodes.io bulk reverse geocoding, batching 100 grid points per request; a per-point sweep needs tens of thousands of requests.
-6. **`07_economic.py`** — HM Land Registry median prices per outcode, three depreciation scenarios (low -2%, central -8%, high -9% at 0m, decaying linearly to 0% at 2-3km). Outcodes: CH, L, CW, WA, SK, DE, ST. Caches per-outcode in `data/raw/economic/`.
+6. **`07_economic.py`** — HM Land Registry median prices per outcode, three depreciation scenarios (low -2%, central -8%, high -9% at 0m, decaying linearly to 0% at 2-3km). Outcodes: CH, L, CW, WA, SK, DE, ST. Caches per-outcode in `data/raw/economic/`. Pass `--offline` to use only cached prices and take the regional fallback for the outcodes the linked-data endpoint keeps timing out on.
 7. **`08_postcode_index.py`** — Aggregates all layers into a per-postcode JSON lookup (`postcode_index.json`) used by the frontend for instant risk cards.
 8. **`09_objections.py`** — Generates objection letter templates and Planning Inspectorate scoping paragraph references.
 9. **`13_publish_frontend.py`** — Mirrors every top-level GeoJSON and JSON file from `data/processed/` into `app/public/data/` and deletes frontend copies the pipeline no longer produces. Run it last; the frontend reads only `app/public/data/`.
@@ -49,11 +47,15 @@ Read `docs/rupture-simulation-status.md` before touching any of this. The number
 
 ### Corridor data source
 
-Peak Cluster's ArcGIS FeatureServer, found via their consultation site (`peakcluster-consultation.co.uk`). The interactive map is an ArcGIS Experience at `https://experience.arcgis.com/experience/7bc553666f0b456b9e1ce3cbf86b0ea0`, backed by web map `9d28be0fb08b467f969c1ec4944c5750` ("Peak Cluster Interactive Map September Update").
+Peak Cluster's current interactive map is an ArcGIS Experience at `https://experience.arcgis.com/experience/021e5a90c1dd49ce9c6232244777a282`, backed by web map `ac81371af9d5458c9e24f4040a5ad25a` ("Peak Cluster Interactive Map Nov26"). The layer data comes from the `Peak_Cluster_Nov26_AGOL_Project_Info` feature service:
 
-    https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services/Peak_Cluster_Boundary_September_Update/FeatureServer
+    https://utility.arcgis.com/usrsvcs/servers/322065825b8145a08265876ebeecb622/rest/services/Peak_Cluster_Nov26_AGOL_Project_Info/FeatureServer
 
-The service has exactly four layers, all polygon: 0 (phase 1 scoping boundary, DEF1), 10 (updated project boundary, DEF2B), 11 (both together), 15 (DEF1 to DEF2B changes, 13 polygons with a change narrative). There is no sections layer and no AGI layer.
+The service proxy needs `Referer: https://experience.arcgis.com/`; without it the REST endpoint returns 403. It has layers 127 (project boundary), 79 (DEF1), 128 (AGIs), 124 (BVSs) and 126 (sections), plus one polygon layer per AGI and the BVS polygons.
+
+Construction data comes from the `Peak_Cluster_Nov26_AGOL_Construction` service at `https://utility.arcgis.com/usrsvcs/servers/f0f2c0fd94e946be95c1e4eda31de6f4/rest/services/Peak_Cluster_Nov26_AGOL_Construction/FeatureServer`. Cultural heritage comes from `https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services/Peak_Cluster_Nov26_AGOL_Cultural_Heritage/FeatureServer`.
+
+The September 2026 service still exists at `https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services/Peak_Cluster_Boundary_September_Update/FeatureServer`, but it is superseded. Its DEF1 boundary and change polygons are retained in `data/manual/` for provenance.
 
 The earlier `Peak_Cluster_AGOL/FeatureServer` service is no longer public. It now returns `Token Required`, and it has dropped out of the org services directory, so it cannot be re-fetched. The data taken from it is preserved in `data/manual/`.
 
@@ -63,7 +65,7 @@ Current tiles cover BNG grid squares SJ18–SJ57 (Wirral through east Cheshire).
 
 ### Key data directories
 
-- `data/manual/` — Official corridor GeoJSON and route sections (pipeline input)
+- `data/manual/` — Official project boundary, AGI, BVS, section, construction and heritage GeoJSON (pipeline input)
 - `data/raw/` — Cached API responses, LIDAR tiles, schools CSV (gitignored)
 - `data/processed/` — Pipeline output GeoJSON/JSON (committed)
 - `app/public/data/` — Frontend copies of processed data (committed)
@@ -71,40 +73,16 @@ Current tiles cover BNG grid squares SJ18–SJ57 (Wirral through east Cheshire).
 
 ## What to re-poll
 
-The September 2026 update deliberately left two things out. Both are promised for
-later, so the AGI layer this project actually wants is still unpublished.
+The November 2026 consultation published the AGI, BVS and section layers this project had been waiting for. The next scheduled stage is the phase 2 consultation in summer 2027, which will cover more detailed project design. Re-poll when it opens.
 
-**AGI and block valve station locations.** Peak Cluster removed the North Feeder
-AGI in September 2026 and deferred every other AGI location. Consultations are
-scheduled for November 2026 (Staffordshire, Derbyshire, Cheshire) and January
-2027 (Wirral), with full phase 2 consultation in summer 2027. When they land,
-the pipeline needs:
-
-- The new AGI positions replacing `AGI_SITES` in `01_corridor.py`, and a check of
-  whether the 15m/50m heights and footprints still hold.
-- The first real BVS locations. `bvs_sites.geojson` is currently a rough estimate
-  on a 16km interval and is not drawn on the map.
-- Removal of the `stale_note` on route sections 1 to 3, which exist only because
-  the North Feeder AGI was still proposed when they were published.
+**Construction and cultural heritage.** The November map's construction compounds, laydown areas, access routes, trenchless working areas and cultural-heritage designations are now ingested as additional map layers. The environmental layers still come from Natural England rather than the map's own copies; switching them is the next useful comparison if the two sources diverge.
 
 **Where to look.** In order of usefulness:
 
-1. The org services directory. New layers may appear on the existing service
-   rather than a new one: `https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services?f=json`
-2. The interactive map's web map item, which is what the public actually sees.
-   The September one is `9d28be0fb08b467f969c1ec4944c5750`. Fetch its `data?f=json`
-   and inspect `operationalLayers`; a new layer shows up there before any
-   documentation explains it.
-3. `https://peakcluster.co.uk/news/` and the consultation document library at
-   `https://peakcluster-consultation.co.uk/index.php?contentid=12`.
+1. The org services directory. New layers may appear on the existing service rather than a new one: `https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services?f=json`
+2. The interactive map's web map item, which is what the public actually sees. The November one is `ac81371af9d5458c9e24f4040a5ad25a`; the September one `9d28be0fb08b467f969c1ec4944c5750` is superseded. Fetch its `data?f=json` and inspect `operationalLayers`; a new layer shows up there before any documentation explains it.
+3. `https://peakcluster.co.uk/news/` and the consultation document library at `https://peakcluster-consultation.co.uk/index.php?contentid=12`.
 
-If a new service appears, add its layers to `LAYERS` in `00_fetch_boundaries.py`
-and re-run the pipeline from step 0. `00` caches by layer id under
-`data/raw/peak_cluster/`, so delete the relevant cache file to force a re-fetch.
+If a new service appears, add its layers to the matching dictionary in `00_fetch_boundaries.py` (`LAYERS`, `CONSTRUCTION_LAYERS` or `HERITAGE_LAYERS`) and re-run the pipeline from step 0. `00` caches by layer id under `data/raw/peak_cluster/nov26/`, with construction and heritage in their own subdirectories, so delete the relevant cache file to force a re-fetch.
 
-**Known rough edges to fix when convenient.** The Land Registry linked-data
-endpoint times out often; 15 outcodes currently fall back to regional price
-averages, and `07_economic.py` will retry them on the next run because failures
-are no longer cached. LIDAR tiles are missing entirely, so `02_dem_sinks.py` can
-only re-clip and `03_viewshed.py` cannot re-run; the Peak District is uncovered
-even when they are present.
+**Known rough edges to fix when convenient.** The Land Registry linked-data endpoint times out often; 15 outcodes currently fall back to regional price averages, and `07_economic.py` will retry them on the next run because failures are no longer cached. LIDAR tiles are not committed, so a fresh clone must supply them for `02_dem_sinks.py` and `03_viewshed.py`; `02 --reclip` is the intended path when only the boundary changed.

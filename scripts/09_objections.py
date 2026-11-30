@@ -34,7 +34,7 @@ TEMPLATES = {
         "condition": "distance_m < 2000",
         "text": (
             "My property is approximately {distance_m} metres from the proposed "
-            "pipeline corridor. The Health and Safety Executive's guidance on "
+            "project boundary. The Health and Safety Executive's guidance on "
             "major accident hazard pipelines indicates that dense-phase CO\u2082 "
             "pipelines pose unique risks not comparable to natural gas pipelines. "
             "A running fracture in a CO\u2082 pipeline can release enormous volumes "
@@ -58,16 +58,15 @@ TEMPLATES = {
         ),
     },
     "viewshed": {
-        "title": "Visual Impact — Potential Coastal AGI Location",
+        "title": "Visual Impact — Coastal AGI",
         "condition": "in_viewshed",
         "text": (
-            "The proposed Potential Coastal AGI Location, including a 50-metre vent stack, would be "
-            "clearly visible from my property. The developer's own Zone of "
-            "Theoretical Visibility analysis confirms that this industrial "
-            "installation would be visible across the majority of the Wirral "
-            "peninsula. This represents a significant and permanent adverse "
-            "visual impact on a predominantly residential and recreational area. "
-            "The Scoping Opinion (paragraphs 3.23-3.24) raises concerns about "
+            "The proposed Coastal AGI would be visible from my property. Peak "
+            "Cluster has reduced the vent stack from the 50 metres considered "
+            "in phase 1 to a maximum of 10 metres in its November 2026 "
+            "consultation, but the installation would still introduce an "
+            "industrial facility into a residential and recreational area. "
+            "The Scoping Opinion (paragraphs 3.23-3.24) raised concerns about "
             "the adequacy of the landscape and visual impact assessment."
         ),
     },
@@ -91,8 +90,9 @@ TEMPLATES = {
             "(paragraphs 3.5-3.10) identifies serious deficiencies in the "
             "developer's assessment of impacts on designated sites, including "
             "the failure to consult with Natural England on several designations. "
-            "Eight Ancient Woodlands lie within the corridor — irreplaceable "
-            "habitats that would be permanently damaged by construction."
+            "Ancient woodland lies within or near the corridor, an "
+            "irreplaceable habitat that would be permanently damaged by "
+            "construction."
         ),
     },
     "nearby_schools": {
@@ -136,12 +136,12 @@ SCOPING_REFS = {
     "3.11": "Peak District National Park — pipeline route passes through the National Park.",
     "3.14": "CO2 dispersion modelling inadequate — terrain-following behaviour of dense CO2 not assessed.",
     "3.23": "Landscape and Visual Impact Assessment must cover all AGI locations.",
-    "3.24": "Zone of Theoretical Visibility should account for the 50m Potential Coastal AGI Location vent stack.",
+    "3.24": "Zone of Theoretical Visibility should account for the Coastal AGI vent stack (proposed at 50m in phase 1, reduced to a maximum of 10m in November 2026).",
     "4.7": "Major accident and disaster risk assessment must consider CO2 pipeline-specific hazards.",
     "4.8": "Quantified Risk Assessment must cover the full pipeline route including populated areas.",
     "4.9": "Sensitive receptors (schools, hospitals, care homes) must be identified and assessed.",
     "4.10": "Emergency planning for CO2 release near populated areas not adequately addressed.",
-    "4.15": "Visual impact of Potential Coastal AGI Location on Wirral residential areas.",
+    "4.15": "Visual impact of the Coastal AGI on Wirral residential areas.",
     "4.22": "Socio-economic impacts including property values not scoped into the assessment.",
 }
 

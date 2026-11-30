@@ -50,12 +50,12 @@ export default function RiskCard({ postcode, data, onClose }: RiskCardProps) {
       <div className="space-y-3 text-gray-300">
         <div className="text-base">
           <span className="text-white font-bold">
-            {data.distance_m}m from pipeline
+            {data.distance_m}m from project boundary
           </span>
         </div>
 
         <div>
-          <span className="text-white font-semibold">Nearest Potential AGI Location:</span>{" "}
+          <span className="text-white font-semibold">Nearest AGI:</span>{" "}
           {data.nearest_agi} ({data.nearest_agi_distance_m}m)
         </div>
 
@@ -68,7 +68,7 @@ export default function RiskCard({ postcode, data, onClose }: RiskCardProps) {
 
         {data.in_viewshed && (
           <div className="text-purple-400">
-            In viewshed of proposed Potential Coastal AGI Location (50m vent stack)
+            In viewshed of proposed Coastal AGI (10m vent stack)
           </div>
         )}
 

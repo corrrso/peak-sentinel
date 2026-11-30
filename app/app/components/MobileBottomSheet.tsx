@@ -39,14 +39,14 @@ function RiskAccordions({
       )}
       {data.in_viewshed && (
         <div className="text-purple-400 text-xs pb-2">
-          In viewshed of proposed Potential Coastal AGI Location (50m vent stack)
+          In viewshed of proposed Coastal AGI (10m vent stack)
         </div>
       )}
 
-      {/* Nearest Potential AGI Location */}
+      {/* Nearest AGI */}
       <details className="border-t border-white/10" open>
         <summary className="py-2.5 text-gray-300 cursor-pointer">
-          Nearest Potential AGI Location
+          Nearest AGI
         </summary>
         <div className="pb-3 text-gray-300 text-xs">
           {data.nearest_agi} ({data.nearest_agi_distance_m}m)

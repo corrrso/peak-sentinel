@@ -24,7 +24,7 @@ const SCOPING_CHAPTERS = [
       },
       {
         id: "3.1.10",
-        text: "Emissions from AGIs not explained. Coastal AGI includes a 50m stack with no justification or assessment of what it will emit",
+        text: "Emissions from AGIs not explained. The phase 1 Coastal AGI included a 50m stack with no justification; the November 2026 proposal reduces it to a maximum of 10m but still does not assess emissions",
       },
     ],
   },

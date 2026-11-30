@@ -3,10 +3,10 @@ import type { StreetViewHotspot } from "../types";
 
 const HOTSPOTS: StreetViewHotspot[] = [
   {
-    agiName: "Potential Coastal AGI Location (Landfall)",
-    towerHeight: 50,
-    towerLabel: "Potential Coastal AGI Vent Stack",
-    facility: { width: 300, depth: 180 },
+    agiName: "Coastal AGI",
+    towerHeight: 10,
+    towerLabel: "Coastal AGI Vent Stack",
+    facility: { width: 80, depth: 80 },
     landmark: {
       name: "Leasowe Lighthouse",
       height: 30,
@@ -15,27 +15,16 @@ const HOTSPOTS: StreetViewHotspot[] = [
     humanScale: true,
     showTerracedHouses: true,
     description:
-      "The Potential Coastal AGI Location facility would span 300m × 180m with a 50m vent stack, dwarfing the Leasowe Lighthouse and surrounding homes.",
+      "Peak Cluster's November 2026 proposal is an AGI of about 80m × 80m " +
+      "with a vent stack of up to 10m, next to the 30m Leasowe Lighthouse and " +
+      "surrounding homes. The stack is much lower than the 50m proposed in " +
+      "phase 1, but the site is still an industrial installation in a " +
+      "residential and recreational area.",
   },
   {
-    agiName: "Potential Coastal AGI Location (Inland)",
-    towerHeight: 50,
-    towerLabel: "Potential Coastal AGI Vent Stack",
-    facility: { width: 300, depth: 180 },
-    landmark: {
-      name: "Leasowe Lighthouse",
-      height: 30,
-      silhouette: "lighthouse",
-    },
-    humanScale: true,
-    showTerracedHouses: true,
-    description:
-      "The Potential Coastal AGI Location facility would span 300m × 180m with a 50m vent stack, dwarfing the Leasowe Lighthouse and surrounding homes.",
-  },
-  {
-    agiName: "Potential Hope AGI Location",
-    towerHeight: 15,
-    towerLabel: "Potential Hope AGI Processing Facility",
+    agiName: "Hope AGI",
+    towerHeight: 10,
+    towerLabel: "Hope AGI Vent Stack",
     facility: { width: 100, depth: 100 },
     landmark: {
       name: "St Peter's Church, Hope",
@@ -45,12 +34,14 @@ const HOTSPOTS: StreetViewHotspot[] = [
     humanScale: true,
     showTerracedHouses: true,
     description:
-      "The Potential Hope AGI Location would sit next to Breedon Hope cement works, adding a 15m industrial facility to the village skyline.",
+      "Hope AGI would sit next to Breedon Hope cement works, adding a " +
+      "facility of about 100m × 100m with a vent stack of 5-10m to the " +
+      "village skyline.",
   },
   {
-    agiName: "Potential Tunstead AGI Location",
-    towerHeight: 15,
-    towerLabel: "Potential Tunstead AGI Processing Facility",
+    agiName: "Tunstead AGI",
+    towerHeight: 10,
+    towerLabel: "Tunstead AGI Vent Stack",
     facility: { width: 100, depth: 100 },
     landmark: {
       name: "Devonshire Dome, Buxton",
@@ -60,7 +51,9 @@ const HOTSPOTS: StreetViewHotspot[] = [
     humanScale: true,
     showTerracedHouses: true,
     description:
-      "The Potential Tunstead AGI Location would add a 15m processing facility near Buxton, approaching the height of the Devonshire Dome.",
+      "Tunstead AGI would add a facility of about 100m × 100m with a vent " +
+      "stack of 5-10m near Buxton, still below the height of the 20m " +
+      "Devonshire Dome.",
   },
 ];
 

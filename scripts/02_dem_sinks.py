@@ -13,9 +13,12 @@ Sink detection needs the LIDAR tiles, which are not committed. When they are
 missing the script falls back to re-clipping the existing topo_sinks.geojson
 to the current corridor buffer. That keeps the layer consistent with a changed
 corridor without inventing depressions the DEM has not confirmed: detection is
-a pure function of the DEM, and only the clip depends on the corridor.
+a pure function of the DEM, and only the clip depends on the corridor. Pass
+--reclip to use that path even when LIDAR is present, which is the right choice
+when only the project boundary has changed.
 """
 
+import argparse
 import heapq
 import sys
 from pathlib import Path
@@ -119,6 +122,15 @@ def reclip_existing(clip_geom):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--reclip",
+        action="store_true",
+        help="re-clip the committed sinks to the current corridor without "
+             "re-running DEM detection",
+    )
+    args = parser.parse_args()
+
     print("=== 02_dem_sinks.py ===\n")
 
     # ── 1. Load corridor and create clip buffer ────────────────────────────
@@ -130,6 +142,12 @@ def main():
     clip_buffer["geometry"] = clip_buffer.geometry.buffer(2000)
     clip_geom = clip_buffer.union_all()
     print(f"Analysis buffer area: {clip_geom.area / 1e6:.1f} km²")
+
+    if args.reclip:
+        print("\n--- Re-clipping committed sinks (--reclip) ---")
+        reclip_existing(clip_geom)
+        print("\n=== Done! ===")
+        return
 
     # ── 2. Find and merge DEM tiles ────────────────────────────────────────
     tifs = find_tif_files(LIDAR_DIR)

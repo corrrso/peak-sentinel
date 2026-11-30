@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback, useState, useEffect } from "react";
+import { useRef, useCallback, useMemo, useState, useEffect } from "react";
 import MapGL, {
   Source,
   Layer,
@@ -99,6 +99,21 @@ export default function Map({
   const [loadedRouteId, setLoadedRouteId] = useState<string | null>(null);
 
   const hasData = Object.keys(data).length > 0;
+
+  // Property impact beyond 3 km has no modelled depreciation, so those points
+  // are left out of the clustered layer. That keeps the cluster counts close
+  // to the values the layer is actually about.
+  const propertyData = useMemo(() => {
+    const gj = data.property_impact as GeoJSON.FeatureCollection | undefined;
+    if (!gj || !Array.isArray(gj.features)) return gj;
+    return {
+      ...gj,
+      features: gj.features.filter((feature) => {
+        const distance = Number(feature.properties?.distance_m);
+        return Number.isFinite(distance) && distance <= 3000;
+      }),
+    };
+  }, [data.property_impact]);
   const { tooltip, clickLocation } = useMapInteractions(
     mapRef,
     hasData,
@@ -112,10 +127,11 @@ export default function Map({
     const files = [
       "corridor",
       "corridor_buffered",
-      "scoping_boundary_def1",
-      "def2b_changes",
       "agi_sites",
-      "route_sections",
+      "bvs_sites",
+      "construction",
+      "cultural_heritage",
+      "listed_buildings",
       "env_constraints",
       "env_constraints_fill",
       "topo_sinks",
@@ -246,7 +262,24 @@ export default function Map({
         onLoad={onMapLoad}
         interactiveLayerIds={
           [
-            hasData && data.agi_sites ? "agi-circles" : null,
+            hasData && layers.infrastructure && data.agi_sites
+              ? "agi-circles"
+              : null,
+            hasData && layers.infrastructure && data.bvs_sites
+              ? "bvs-circles"
+              : null,
+            layers.construction && data.construction
+              ? "construction-fill"
+              : null,
+            layers.heritage && data.cultural_heritage
+              ? "heritage-fill"
+              : null,
+            layers.heritage && data.listed_buildings
+              ? "heritage-circles"
+              : null,
+            layers.property && data.property_impact
+              ? "property-clusters"
+              : null,
             onCorridorClick ? "corridor-fill" : null,
           ].filter((id): id is string => id !== null)
         }
@@ -325,32 +358,7 @@ export default function Map({
                 />
               </Source>
             )}
-            {/* Layer 1b: Phase 1 scoping boundary. Wider than the current
-                project boundary, so it draws underneath it as context. */}
-            {layers.scopingBoundary && data.scoping_boundary_def1 && (
-              <Source
-                id="scoping-def1"
-                type="geojson"
-                data={data.scoping_boundary_def1}
-              >
-                <Layer
-                  id="scoping-def1-fill"
-                  type="fill"
-                  paint={{ "fill-color": "#94A3B8", "fill-opacity": 0.08 }}
-                />
-                <Layer
-                  id="scoping-def1-line"
-                  type="line"
-                  paint={{
-                    "line-color": "#94A3B8",
-                    "line-opacity": 0.7,
-                    "line-width": 1,
-                    "line-dasharray": [4, 3],
-                  }}
-                />
-              </Source>
-            )}
-            {/* Layer 1c: Pipeline corridor and its named route sections. */}
+            {/* Layer 1c: The current project boundary. */}
             {layers.corridor && data.corridor && (
               <Source id="corridor" type="geojson" data={data.corridor}>
                 <Layer
@@ -369,70 +377,45 @@ export default function Map({
                 />
               </Source>
             )}
-            {/* Layer 1d: What moved between DEF1 and DEF2B. Sits above the
-                corridor so the redrawn stretches stay readable against it. */}
-            {layers.changes && data.def2b_changes && (
-              <Source id="changes" type="geojson" data={data.def2b_changes}>
+            {/* Layer 1e: Construction compounds, laydown areas, access
+                routes and trenchless working areas. */}
+            {layers.construction && data.construction && (
+              <Source id="construction" type="geojson" data={data.construction}>
                 <Layer
-                  id="changes-fill"
+                  id="construction-fill"
                   type="fill"
                   paint={{
                     "fill-color": [
                       "match",
                       ["get", "category"],
-                      "agi",
-                      "#F472B6",
-                      "#38BDF8",
+                      "main_compounds", "#FB923C",
+                      "laydown", "#22D3EE",
+                      "trenchless_compounds", "#E879F9",
+                      "trenchless_areas", "#FDE047",
+                      "access_routes", "#B45309",
+                      "road_upgrades", "#E5E7EB",
+                      "#9CA3AF",
                     ],
-                    "fill-opacity": 0.45,
+                    "fill-opacity": 0.28,
                   }}
                 />
                 <Layer
-                  id="changes-line"
+                  id="construction-line"
                   type="line"
                   paint={{
                     "line-color": [
                       "match",
                       ["get", "category"],
-                      "agi",
-                      "#F472B6",
-                      "#38BDF8",
+                      "main_compounds", "#FB923C",
+                      "laydown", "#22D3EE",
+                      "trenchless_compounds", "#E879F9",
+                      "trenchless_areas", "#FDE047",
+                      "access_routes", "#B45309",
+                      "road_upgrades", "#E5E7EB",
+                      "#9CA3AF",
                     ],
-                    "line-opacity": 0.9,
-                    "line-width": 1.5,
-                  }}
-                />
-              </Source>
-            )}
-            {/* The route sections are phase 1 (DEF1) artefacts with no DEF2B
-                replacement, so they draw with the old boundary, not the new
-                corridor. Drawing them under the corridor toggle was what made
-                yellow section lines appear over the new route. */}
-            {layers.scopingBoundary && data.route_sections && (
-              <Source id="sections" type="geojson" data={data.route_sections}>
-                <Layer
-                  id="sections-line"
-                  type="line"
-                  paint={{
-                    "line-color": "#FDC700",
-                    "line-opacity": 0.6,
+                    "line-opacity": 0.8,
                     "line-width": 1,
-                  }}
-                />
-                <Layer
-                  id="sections-label"
-                  type="symbol"
-                  minzoom={10}
-                  layout={{
-                    "text-field": ["get", "name"],
-                    "text-size": 11,
-                    "symbol-placement": "line",
-                    "text-allow-overlap": false,
-                  }}
-                  paint={{
-                    "text-color": "#FDC700",
-                    "text-halo-color": "#000",
-                    "text-halo-width": 1,
                   }}
                 />
               </Source>
@@ -550,6 +533,74 @@ export default function Map({
               </Source>
             )}
 
+            {/* Layer 3b: Cultural heritage polygons and listed buildings. */}
+            {layers.heritage && data.cultural_heritage && (
+              <Source id="heritage" type="geojson" data={data.cultural_heritage}>
+                <Layer
+                  id="heritage-fill"
+                  type="fill"
+                  paint={{
+                    "fill-color": [
+                      "match",
+                      ["get", "category"],
+                      "scheduled_monuments", "#DC2626",
+                      "conservation_areas", "#CBD5E1",
+                      "battlefields", "#FDE047",
+                      "parks_gardens", "#DB2777",
+                      "#A855F7",
+                    ],
+                    "fill-opacity": 0.18,
+                  }}
+                />
+                <Layer
+                  id="heritage-line"
+                  type="line"
+                  paint={{
+                    "line-color": [
+                      "match",
+                      ["get", "category"],
+                      "scheduled_monuments", "#DC2626",
+                      "conservation_areas", "#CBD5E1",
+                      "battlefields", "#FDE047",
+                      "parks_gardens", "#DB2777",
+                      "#A855F7",
+                    ],
+                    "line-opacity": 0.7,
+                    "line-width": 1.2,
+                  }}
+                />
+              </Source>
+            )}
+            {layers.heritage && data.listed_buildings && (
+              <Source id="listed" type="geojson" data={data.listed_buildings}>
+                <Layer
+                  id="heritage-circles"
+                  type="circle"
+                  minzoom={10}
+                  paint={{
+                    "circle-radius": [
+                      "interpolate",
+                      ["linear"],
+                      ["zoom"],
+                      9,
+                      2.5,
+                      12,
+                      5,
+                    ],
+                    "circle-color": [
+                      "match",
+                      ["get", "grade"],
+                      "I", "#DC2626",
+                      "II*", "#F59E0B",
+                      "#FDE047",
+                    ],
+                    "circle-opacity": 0.8,
+                    "circle-stroke-color": "#111",
+                    "circle-stroke-width": 0.5,
+                  }}
+                />
+              </Source>
+            )}
             {/* Layer 4: CO2 Sinks */}
             {layers.safety && data.topo_sinks && (
               <Source id="sinks" type="geojson" data={data.topo_sinks}>
@@ -659,9 +710,56 @@ export default function Map({
               </Source>
             )}
 
-            {/* Layer 6: Property Values */}
-            {layers.property && data.property_impact && (
-              <Source id="property" type="geojson" data={data.property_impact}>
+            {/* Layer 6: Property Values. Clustered at low zoom; individual
+                postcodes appear once the map is zoomed in. Only postcodes
+                within 3 km are included, because beyond that the estimate is
+                zero. */}
+            {layers.property && propertyData && (
+              <Source
+                id="property"
+                type="geojson"
+                data={propertyData}
+                cluster
+                clusterRadius={80}
+                clusterMaxZoom={13}
+              >
+                <Layer
+                  id="property-clusters"
+                  type="circle"
+                  filter={["has", "point_count"]}
+                  paint={{
+                    "circle-color": "#3B82F6",
+                    "circle-opacity": 0.8,
+                    "circle-radius": [
+                      "step",
+                      ["get", "point_count"],
+                      10,
+                      10,
+                      13,
+                      50,
+                      17,
+                      200,
+                      22,
+                    ],
+                    "circle-stroke-color": "#FFF",
+                    "circle-stroke-width": 1,
+                  }}
+                />
+                <Layer
+                  id="property-cluster-count"
+                  type="symbol"
+                  filter={["has", "point_count"]}
+                  layout={{
+                    "text-field": ["get", "point_count_abbreviated"],
+                    "text-size": 10,
+                    "text-allow-overlap": true,
+                  }}
+                  paint={{
+                    "text-color": "#FFF",
+                    "text-halo-color": "#000",
+                    "text-halo-width": 1,
+                  }}
+                />
                 <Layer
                   id="property-circles"
                   type="circle"
@@ -701,15 +799,28 @@ export default function Map({
                     "circle-opacity": 0.8,
                   }}
                   filter={[
-                    "<=",
-                    ["get", "distance_m"],
-                    ["step", ["zoom"], 1000, 11, 3000, 12, 8000, 13, 20000],
+                    "all",
+                    ["!", ["has", "point_count"]],
+                    [
+                      "<=",
+                      ["get", "distance_m"],
+                      ["step", ["zoom"], 1000, 11, 3000, 12, 8000, 13, 20000],
+                    ],
                   ]}
                 />
                 <Layer
                   id="property-labels"
                   type="symbol"
                   minzoom={13}
+                  filter={[
+                    "all",
+                    ["!", ["has", "point_count"]],
+                    [
+                      "<=",
+                      ["get", "distance_m"],
+                      ["step", ["zoom"], 1000, 11, 3000, 12, 8000, 13, 20000],
+                    ],
+                  ]}
                   layout={{
                     "text-field": [
                       "concat",
@@ -731,12 +842,12 @@ export default function Map({
             )}
 
             {/* AGI Sites — rendered last so they're always on top */}
-            {data.agi_sites && (
+            {layers.infrastructure && data.agi_sites && (
               <Source id="agis" type="geojson" data={data.agi_sites}>
                 <Layer
                   id="agi-pulse"
                   type="circle"
-                  filter={["in", ["get", "name"], ["literal", ["Potential Coastal AGI Location (Landfall)", "Potential Coastal AGI Location (Inland)", "Potential Hope AGI Location", "Potential Tunstead AGI Location"]]]}
+                  filter={["in", ["get", "name"], ["literal", ["Coastal AGI", "Hope AGI", "Tunstead AGI"]]]}
                   paint={{
                     "circle-radius": [
                       "interpolate",
@@ -751,8 +862,7 @@ export default function Map({
                     "circle-stroke-color": [
                       "match",
                       ["get", "name"],
-                      "Potential Coastal AGI Location (Landfall)", "#FF0000",
-                      "Potential Coastal AGI Location (Inland)", "#FF0000",
+                      "Coastal AGI", "#FF0000",
                       "#FF6600",
                     ],
                     "circle-stroke-width": 2,
@@ -775,10 +885,9 @@ export default function Map({
                     "circle-color": [
                       "match",
                       ["get", "name"],
-                      "Potential Coastal AGI Location (Landfall)", "#FF0000",
-                      "Potential Coastal AGI Location (Inland)", "#FF0000",
-                      "Potential Hope AGI Location", "#FF6600",
-                      "Potential Tunstead AGI Location", "#FF6600",
+                      "Coastal AGI", "#FF0000",
+                      "Hope AGI", "#FF6600",
+                      "Tunstead AGI", "#FF6600",
                       "#FDC700",
                     ],
                     "circle-stroke-color": "#FFF",
@@ -799,6 +908,51 @@ export default function Map({
                     "text-color": "#FFF",
                     "text-halo-color": "#000",
                     "text-halo-width": 2,
+                  }}
+                />
+              </Source>
+            )}
+
+            {/* Block valve stations, published with the November 2026 AGIs.
+                The labels start at zoom 11, when there is room for them. */}
+            {layers.infrastructure && data.bvs_sites && (
+              <Source id="bvs" type="geojson" data={data.bvs_sites}>
+                <Layer
+                  id="bvs-circles"
+                  type="circle"
+                  paint={{
+                    "circle-radius": [
+                      "interpolate",
+                      ["linear"],
+                      ["zoom"],
+                      9,
+                      5,
+                      12,
+                      8,
+                      14,
+                      10,
+                    ],
+                    "circle-color": "#34D399",
+                    "circle-opacity": 0.95,
+                    "circle-stroke-color": "#052E2B",
+                    "circle-stroke-width": 2,
+                  }}
+                />
+                <Layer
+                  id="bvs-labels"
+                  type="symbol"
+                  minzoom={11}
+                  layout={{
+                    "text-field": ["get", "name"],
+                    "text-size": 10,
+                    "text-offset": [0, 1.7],
+                    "text-allow-overlap": false,
+                    "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
+                  }}
+                  paint={{
+                    "text-color": "#34D399",
+                    "text-halo-color": "#000",
+                    "text-halo-width": 1.5,
                   }}
                 />
               </Source>

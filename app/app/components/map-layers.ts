@@ -10,6 +10,11 @@ export const HIDDEN_FEATURE_KEYS = new Set([
   // Already spelled out by the layer's detail text, so listing them again in
   // the property table just repeats the same paragraph.
   "narrative", "summary", "note", "category",
+  // Long ArcGIS popups and identifiers; the card already has the short
+  // description and the layer label.
+  "popup", "global_id", "link", "estimated",
+  // Already restated by the construction/heritage detail lines.
+  "category_label", "grade", "area_ha",
 ]);
 
 export type ClickedFeature = {
@@ -57,10 +62,12 @@ export function collapseNestedLayers(layerIds: string[]): string[] {
 }
 
 export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
-    label: "New pipeline path",
+    label: "Project Boundary",
     color: "#FF4500",
     detail: () =>
-      "The pipeline route as currently proposed, published in September 2026.",
+      "The project boundary Peak Cluster is consulting on in November 2026. " +
+      "It is the maximum area within which permanent pipeline infrastructure " +
+      "and temporary construction, access and mitigation works may be located.",
   },
   "buffer-500m": {
     label: "500m Buffer Zone",
@@ -74,27 +81,14 @@ export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
     label: "2km Buffer Zone",
     color: "#FDC700",
   },
-  "scoping-def1-fill": {
-    label: "Old pipeline path",
-    color: "#94A3B8",
-    detail: () =>
-      "The area consulted on in phase 1. This was much wider than a pipeline " +
-      "route: it also covered land for construction, access roads and " +
-      "compounds, and the search areas for the proposed AGIs. It has been " +
-      "replaced by the new route.",
-  },
-  "changes-fill": {
-    label: "Route Changes",
-    color: "#38BDF8",
-    // The detail already opens with the change's name.
+  "construction-fill": {
+    label: "Construction Area",
+    color: "#FB923C",
     hiddenKeys: ["name"],
     detail: (p) => {
-      const name = String(p.name || "Change");
-      // `summary` restates the change in the third person, attributed to Peak
-      // Cluster. `narrative` is the developer's verbatim first-person wording
-      // and is only a fallback, so a newly published change still reads right.
-      const summary = String(p.summary || p.narrative || "");
-      return summary ? `${name}. ${summary}` : name;
+      const label = String(p.category_label || p.name || "Construction area");
+      const area = p.area_ha ? ` (${p.area_ha} ha)` : "";
+      return `${label}${area}`;
     },
   },
   "env-fill": {
@@ -125,7 +119,29 @@ export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
   "viewshed-fill": {
     label: "Visual Impact Zone",
     color: "#A855F7",
-    detail: () => "Area with line-of-sight to the 50m Potential Coastal AGI Location vent stack",
+    detail: () => "Area with line-of-sight to the Coastal AGI's 10m vent stack",
+  },
+  "heritage-fill": {
+    label: "Cultural Heritage",
+    color: "#C084FC",
+    hiddenKeys: ["name"],
+    detail: (p) => {
+      const label = String(p.category_label || p.name || "Heritage designation");
+      const area = p.area_ha ? ` (${p.area_ha} ha)` : "";
+      return `${label}${area}`;
+    },
+  },
+  "heritage-circles": {
+    label: "Listed Building",
+    color: "#FDE047",
+    hiddenKeys: ["name", "distance_m"],
+    detail: (p) => {
+      const grade = p.grade ? `Grade ${p.grade} listed building` : "Listed building";
+      const distance = p.distance_m;
+      return distance !== undefined && distance !== null
+        ? `${grade} \u2014 ${distance}m from project boundary`
+        : grade;
+    },
   },
   "sinks-fill": {
     label: "CO\u2082 Pooling Risk",
@@ -147,7 +163,15 @@ export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
     detail: (p) => {
       const name = p.name || "";
       const distance = p.distance_m;
-      return distance ? `${name} \u2014 ${distance}m from pipeline` : String(name);
+      return distance ? `${name} \u2014 ${distance}m from project boundary` : String(name);
+    },
+  },
+  "property-clusters": {
+    label: "Property Values",
+    color: "#3B82F6",
+    detail: (p) => {
+      const count = p.point_count;
+      return count ? `${count} postcodes` : "Property values";
     },
   },
   "property-circles": {
@@ -186,14 +210,27 @@ export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
       "unable to drive out and delayed emergency vehicles reaching them.",
   },
   "agi-circles": {
-    label: "Potential AGI Location",
+    label: "AGI",
     color: "#FF4500",
     detail: (p: Record<string, unknown>) => {
       const parts: string[] = [];
       if (p.name) parts.push(String(p.name));
-      if (p.height_m) parts.push(`${p.height_m}m tower`);
+      if (p.height_m) parts.push(`${p.height_m}m vent stack`);
+      else if (p.height_note) parts.push(String(p.height_note));
       if (p.footprint) parts.push(String(p.footprint));
       return parts.join(" \u2014 ");
+    },
+  },
+  "bvs-circles": {
+    label: "Block Valve Station",
+    color: "#E5E7EB",
+    detail: (p: Record<string, unknown>) => {
+      const parts: string[] = [];
+      if (p.name) parts.push(String(p.name));
+      if (p.footprint) parts.push(String(p.footprint));
+      return parts.length > 0
+        ? `Block valve station (${parts.join(", ")})`
+        : "Block valve station";
     },
   },
 };
@@ -207,6 +244,10 @@ export function visibleProperties(
 ): [string, unknown][] {
   const redundant = LAYER_INFO[feature.layerId]?.hiddenKeys ?? [];
   return Object.entries(feature.properties).filter(
-    ([key]) => !HIDDEN_FEATURE_KEYS.has(key) && !redundant.includes(key),
+    ([key, value]) =>
+      value !== null &&
+      value !== undefined &&
+      !HIDDEN_FEATURE_KEYS.has(key) &&
+      !redundant.includes(key),
   );
 }

@@ -3,11 +3,12 @@
 import type { LayerVisibility } from "../types";
 
 const LAYER_CONFIG = [
-  { key: "corridor" as const, label: "New pipeline path", color: "#FF4500" },
-  { key: "scopingBoundary" as const, label: "Old pipeline path", color: "#94A3B8" },
-  { key: "changes" as const, label: "Route Changes", color: "#38BDF8" },
+  { key: "corridor" as const, label: "Project Boundary", color: "#FF4500" },
+  { key: "infrastructure" as const, label: "AGIs & BVS", color: "#FF4500" },
+  { key: "construction" as const, label: "Construction Areas", color: "#FB923C" },
   { key: "buffers" as const, label: "Buffer Zones", color: "#FDC700" },
   { key: "environmental" as const, label: "Protected Sites", color: "#22C55E" },
+  { key: "heritage" as const, label: "Cultural Heritage", color: "#C084FC" },
   { key: "visual" as const, label: "Visual Impact", color: "#A855F7" },
   { key: "safety" as const, label: "CO\u2082 Sinks", color: "#DC2626" },
   // Rupture CO2 Cloud is deliberately absent from the layer list. It is
@@ -23,12 +24,19 @@ interface LayerPanelProps {
 }
 
 export default function LayerPanel({ layers, onToggle }: LayerPanelProps) {
+  // Enabled layers first, each group keeping the order above. Toggling a layer
+  // moves it between the two groups.
+  const ordered = [
+    ...LAYER_CONFIG.filter(({ key }) => layers[key]),
+    ...LAYER_CONFIG.filter(({ key }) => !layers[key]),
+  ];
+
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-accent text-xs font-bold uppercase tracking-wider mb-1">
         Layers
       </h3>
-      {LAYER_CONFIG.map(({ key, label, color }) => (
+      {ordered.map(({ key, label, color }) => (
         <button
           key={key}
           onClick={() => onToggle(key)}

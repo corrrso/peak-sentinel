@@ -23,29 +23,30 @@ import MobileLayerButton from "./components/MobileLayerButton";
 
 const Map = dynamic(() => import("./components/Map"), { ssr: false });
 
-// Two clean starting points for the map. Property mode shows the full set of
-// planning and value layers; rupture mode clears the point markers and fills
-// so the cloud is actually visible over the basemap.
+// Two clean starting points for the map. Property mode starts with the
+// project boundary, AGIs and BVSs, construction areas and property values; the
+// other layers are available from the panel. Rupture mode clears the point
+// markers and fills so the cloud is actually visible over the basemap.
 const PROPERTY_PRESET: LayerVisibility = {
   corridor: true,
-  buffers: true,
-  // Off by default: the phase 1 boundary is a wide reference area that
-  // visually competes with the new corridor. It is still toggleable.
-  scopingBoundary: false,
-  changes: true,
-  environmental: true,
-  visual: true,
-  safety: true,
-  schools: true,
+  buffers: false,
+  construction: true,
+  heritage: false,
+  environmental: false,
+  visual: false,
+  safety: false,
+  schools: false,
   property: true,
+  infrastructure: true,
   rupture: false,
 };
 
 const RUPTURE_PRESET: LayerVisibility = {
   corridor: true,
   buffers: false,
-  scopingBoundary: false,
-  changes: false,
+  construction: false,
+  heritage: false,
+  infrastructure: true,
   environmental: false,
   visual: false,
   safety: false,

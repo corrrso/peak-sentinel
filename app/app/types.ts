@@ -26,8 +26,9 @@ export type PostcodeIndex = Record<string, PostcodeData>;
 export type LayerVisibility = {
   corridor: boolean;
   buffers: boolean;
-  scopingBoundary: boolean;
-  changes: boolean;
+  construction: boolean;
+  heritage: boolean;
+  infrastructure: boolean;
   environmental: boolean;
   visual: boolean;
   safety: boolean;

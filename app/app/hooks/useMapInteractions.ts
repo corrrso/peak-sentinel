@@ -129,6 +129,23 @@ export default function useMapInteractions(
         }
       }
 
+      // Clustered property values: clicking a cluster zooms in so it breaks
+      // apart, which is the standard cluster interaction.
+      const hasPropertyClusters = !!map.getLayer("property-clusters");
+      const clusterFeatures = hasPropertyClusters
+        ? map.queryRenderedFeatures(event.point, {
+            layers: ["property-clusters"],
+          })
+        : [];
+      if (clusterFeatures.length > 0) {
+        map.easeTo({
+          center: event.lngLat,
+          zoom: Math.min(map.getZoom() + 2, 15),
+          duration: 500,
+        });
+        return;
+      }
+
       // Rupture mode: any click on the map snaps to the nearest pre-computed
       // rupture point, whether or not it lands on the drawn corridor.
       if (onCorridorClickRef.current) {

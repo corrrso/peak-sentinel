@@ -1,15 +1,17 @@
 # Peak Sentinel
 
-An interactive map showing how the proposed Peak Cluster CO2 pipeline affects residents across Wirral, Cheshire, and the Peak District. Enter a postcode to see distance from the pipeline, estimated property impact, nearby environmental designations, and schools in the area.
+An interactive map showing how the proposed Peak Cluster CO2 pipeline affects residents across Wirral, Cheshire, and the Peak District. Enter a postcode to see distance from the project boundary, estimated property impact, nearby environmental designations, and schools in the area.
 
-The map uses Peak Cluster's **updated project boundary (DEF2B)**, published in September 2026. The superseded phase 1 scoping boundary (DEF1) and the 13 places where the route changed between the two are shown as separate layers. The UI labels these three "New pipeline path", "Old pipeline path" and "Route Changes".
+The map uses Peak Cluster's **November 2026 project boundary**, published for the current consultation. It includes the eight AGIs and eleven block valve stations published with it. The superseded phase 1 scoping boundary and the September 2026 change polygons are no longer drawn.
 
 Imspired by [Action Against CCS](https://actionagainstccs.com).
 
 ## What's in the app
 
-- **Interactive map** with toggleable layers: the new pipeline path, the old (much wider) phase 1 path, the route changes between them, buffer zones, protected sites (SAC, SPA, Ramsar, SSSI, NNR, LNR, ancient woodland and the national park), viewshed from the proposed 50m Coastal AGI vent stack, topographic sinks where CO2 would pool, schools, and per-postcode property impact.
-- **Postcode lookup** that shows a risk card with distance to pipeline, nearest AGI, depreciation estimates (with methodology and academic sources), and nearby sensitive sites.
+- **Interactive map** with toggleable layers: the current project boundary, construction compounds and access areas, buffer zones, protected sites (SAC, SPA, Ramsar, SSSI, NNR, LNR, ancient woodland and the national park), cultural heritage (scheduled monuments, conservation areas, registered battlefields and parks, and listed buildings), viewshed from the proposed 10m Coastal AGI vent stack, topographic sinks where CO2 would pool, schools, and per-postcode property impact. AGIs and block valve stations have their own toggle and start on.
+- **Property clustering** groups postcodes into cluster circles when the map is zoomed out. Clicking a cluster zooms in until the individual postcodes appear.
+- **Default view** starts with the project boundary, AGIs and BVSs, construction areas and property values. Every other layer is off until switched on, and enabled layers sit at the top of the layer list.
+- **Postcode lookup** that shows a risk card with distance to project boundary, nearest AGI, depreciation estimates (with methodology and academic sources), and nearby sensitive sites.
 - **Evidence page** documenting CO2 pipeline physics, the Planning Inspectorate's 29 disagreements with the applicant's scoping approach, webinar transcripts, the global CCS track record (10 of 13 flagship projects failed or underperformed), and real incidents (Satartia 2020, Sulphur LA 2024).
 - **Objection letter generator** that produces a personalised letter based on the risks to a given postcode.
 
@@ -55,8 +57,10 @@ Scripts expect raw data in `data/raw/`. See each script's header for specific in
 
 | Layer                                  | Source                                                                                                                                                                                                              |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pipeline corridor, boundaries, changes | [Peak Cluster FeatureServer, September 2026 update](https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services/Peak_Cluster_Boundary_September_Update/FeatureServer) via their [interactive map](https://peakcluster-consultation.co.uk/index.php?contentid=4) |
-| AGI positions                          | [Planning Inspectorate EIA Scoping Report (EN0710001)](https://national-infrastructure-consenting.planninginspectorate.gov.uk/projects/EN0710001/documents) phase 1 facilities                                                                |
+| Project boundary, AGIs and BVSs | [Peak Cluster Interactive Map Nov26](https://experience.arcgis.com/experience/021e5a90c1dd49ce9c6232244777a282), backed by the `Peak_Cluster_Nov26_AGOL_Project_Info` feature service |
+| AGI and BVS positions                  | Published in Peak Cluster's November 2026 consultation                                                                                                                                |
+| Construction compounds and access areas | [Peak Cluster Interactive Map Nov26](https://experience.arcgis.com/experience/021e5a90c1dd49ce9c6232244777a282), `Peak_Cluster_Nov26_AGOL_Construction` feature service |
+| Cultural heritage                      | [Peak Cluster Interactive Map Nov26](https://experience.arcgis.com/experience/021e5a90c1dd49ce9c6232244777a282), `Peak_Cluster_Nov26_AGOL_Cultural_Heritage` feature service |
 | SAC, SPA, Ramsar, SSSI, NNR, LNR, Ancient Woodland | [Natural England Open Data](https://naturalengland-defra.opendata.arcgis.com/)                                                                                                                                       |
 | Schools                                | [DfE Get Information About Schools](https://get-information-schools.service.gov.uk/)                                                                                                                                 |
 | Property prices                        | [HM Land Registry Price Paid Data](https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads) (2023-2025 median by outcode)                                                                     |
@@ -64,7 +68,9 @@ Scripts expect raw data in `data/raw/`. See each script's header for specific in
 | Topographic sinks, viewshed            | [Environment Agency LIDAR Composite DTM 1m](https://environment.data.gov.uk/survey)                                                                                                                                  |
 | Basemap                                | [OpenStreetMap](https://www.openstreetmap.org/copyright) via [CARTO](https://carto.com/attributions)                                                                                                                 |
 
-AGI positions are the phase 1 search areas, because the September 2026 update excludes AGI locations. The North Feeder AGI has been removed from the project and is not shown. Peak Cluster is due to consult on AGI and block valve station locations in November 2026 (Staffordshire, Derbyshire, Cheshire) and January 2027 (Wirral).
+The November 2026 consultation publishes the AGI and block valve station positions for the first time. The Coastal AGI is now a smaller site of about 80m x 80m, and its proposed vent stack has been reduced from 50m to a maximum of 10m. The viewshed layer models that 10m stack. The boundary includes temporary construction compounds and access roads, so it is wider than the permanent pipeline corridor alone.
+
+Construction and cultural-heritage features are clipped to a 3 km buffer around the project boundary. The heritage layers are published as dissolved designation areas, not individual named sites; listed buildings remain individual points because the source supplies them that way.
 
 Depreciation estimates are illustrative. They're based on peer-reviewed studies of natural gas and fuel pipeline proximity effects on property values. No equivalent study exists for CO2 pipelines. Full methodology is shown in the app.
 
