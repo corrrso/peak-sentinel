@@ -3,9 +3,13 @@
 import type { LayerVisibility } from "../types";
 
 const LAYER_CONFIG = [
+  // These four are enabled by default. Keep them first so the default view is
+  // easy to scan; toggling a layer must not reorder the list.
   { key: "corridor" as const, label: "Project Boundary", color: "#FF4500" },
   { key: "infrastructure" as const, label: "AGIs & BVS", color: "#FF4500" },
   { key: "construction" as const, label: "Construction Areas", color: "#FB923C" },
+  { key: "property" as const, label: "Property Values", color: "#3B82F6" },
+  // Off by default.
   { key: "buffers" as const, label: "Buffer Zones", color: "#FDC700" },
   { key: "environmental" as const, label: "Protected Sites", color: "#22C55E" },
   { key: "heritage" as const, label: "Cultural Heritage", color: "#C084FC" },
@@ -15,7 +19,7 @@ const LAYER_CONFIG = [
   // controlled by the Property/Rupture mode switch instead, which clears the
   // point markers and fills so the cloud is actually visible.
   { key: "schools" as const, label: "Schools", color: "#FBBF24" },
-  { key: "property" as const, label: "Property Values", color: "#3B82F6" },
+  { key: "gas" as const, label: "Gas Network", color: "#38BDF8" },
 ];
 
 interface LayerPanelProps {
@@ -24,19 +28,12 @@ interface LayerPanelProps {
 }
 
 export default function LayerPanel({ layers, onToggle }: LayerPanelProps) {
-  // Enabled layers first, each group keeping the order above. Toggling a layer
-  // moves it between the two groups.
-  const ordered = [
-    ...LAYER_CONFIG.filter(({ key }) => layers[key]),
-    ...LAYER_CONFIG.filter(({ key }) => !layers[key]),
-  ];
-
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-accent text-xs font-bold uppercase tracking-wider mb-1">
         Layers
       </h3>
-      {ordered.map(({ key, label, color }) => (
+      {LAYER_CONFIG.map(({ key, label, color }) => (
         <button
           key={key}
           onClick={() => onToggle(key)}

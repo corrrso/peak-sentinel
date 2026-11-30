@@ -28,6 +28,7 @@ The corridor lives in `data/manual/corridor_aligned.geojson` (1 MultiPolygon fea
 1. **`01_corridor.py`** — Dissolves the November boundary, creates 500m/1km/2km buffers, publishes the eight AGIs and eleven BVSs with their published footprints, and writes the nine consultation sections for the postcode index. The section polygons are no longer drawn on the map. It adds area fields to the construction and heritage polygons and a distance-to-boundary field to the listed buildings. It also removes the processed DEF1 and change layers from the superseded September map.
 2. **`02_dem_sinks.py`** — Priority-flood sink filling on LIDAR DEM (downsampled to ~10m). Identifies depressions >1.5m deep and >500m² where CO2 could pool. Requires LIDAR tiles in `data/raw/dem/lidar_composite_1m/`. When they are absent it re-clips the committed `topo_sinks.geojson` to the current corridor buffer rather than re-running detection. Pass `--reclip` to use that path when only the project boundary has changed.
 3. **`03_viewshed.py`** — Line-of-sight from the Coastal AGI's 10m vent stack within a 10km radius. The November 2026 proposal reduced the stack from 50m to a maximum of 10m, and the model uses that height.
+3b. **`04_gas_network.py`** — Downloads the National Gas `Gas_Pipe` shapefile and clips the transmission network to 15 km around the project boundary. Pipes within 1 km of the boundary are also written as a separate layer (`gas_network_near.geojson`) so the map can highlight them.
 4. **`05_constraints.py`** — Downloads SAC, SPA and Ramsar (15km), SSSI, NNR and LNR (5km), plus Ancient Woodland and National Park, from Natural England's ArcGIS REST API. Whole site boundaries are kept. Designations that describe the same site are dissolved into one polygon, and the frontend fills a single union behind the outlines so overlaps do not darken. Liverpool Bay SPA is held in `env_spa.geojson` but left out of the filled map layer because it covers 2,527 km² of open sea. Identifies direct intersections and concatenates everything into `env_constraints.geojson` for the frontend. Caches raw responses by designation and buffer in `data/raw/natural_england/`.
 5. **`06_social.py`** — Schools from the Get Information About Schools establishment register (clipped to 2km). The old public `edubasealldata.csv` endpoint returns HTTP 500 now, so the script drives GIAS's generate-then-download flow instead. Postcode centroids via postcodes.io bulk reverse geocoding, batching 100 grid points per request; a per-point sweep needs tens of thousands of requests.
 6. **`07_economic.py`** — HM Land Registry median prices per outcode, three depreciation scenarios (low -2%, central -8%, high -9% at 0m, decaying linearly to 0% at 2-3km). Outcodes: CH, L, CW, WA, SK, DE, ST. Caches per-outcode in `data/raw/economic/`. Pass `--offline` to use only cached prices and take the regional fallback for the outcodes the linked-data endpoint keeps timing out on.
@@ -55,6 +56,8 @@ The service proxy needs `Referer: https://experience.arcgis.com/`; without it th
 
 Construction data comes from the `Peak_Cluster_Nov26_AGOL_Construction` service at `https://utility.arcgis.com/usrsvcs/servers/f0f2c0fd94e946be95c1e4eda31de6f4/rest/services/Peak_Cluster_Nov26_AGOL_Construction/FeatureServer`. Cultural heritage comes from `https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services/Peak_Cluster_Nov26_AGOL_Cultural_Heritage/FeatureServer`.
 
+The gas transmission network comes from National Gas's public network route map download at `https://www.nationalgas.com/our-businesses/network-route-maps` (`Gas_Pipe` shapefile). It is indicative data for land-use planning, not a substitute for Linesearch before works.
+
 The September 2026 service still exists at `https://services-eu1.arcgis.com/vvroVTbi2vf6btcj/arcgis/rest/services/Peak_Cluster_Boundary_September_Update/FeatureServer`, but it is superseded. Its DEF1 boundary and change polygons are retained in `data/manual/` for provenance.
 
 The earlier `Peak_Cluster_AGOL/FeatureServer` service is no longer public. It now returns `Token Required`, and it has dropped out of the org services directory, so it cannot be re-fetched. The data taken from it is preserved in `data/manual/`.
@@ -66,6 +69,7 @@ Current tiles cover BNG grid squares SJ18–SJ57 (Wirral through east Cheshire).
 ### Key data directories
 
 - `data/manual/` — Official project boundary, AGI, BVS, section, construction and heritage GeoJSON (pipeline input)
+- `data/raw/national_gas/` — Cached National Gas shapefile (gitignored)
 - `data/raw/` — Cached API responses, LIDAR tiles, schools CSV (gitignored)
 - `data/processed/` — Pipeline output GeoJSON/JSON (committed)
 - `app/public/data/` — Frontend copies of processed data (committed)

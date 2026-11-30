@@ -130,6 +130,8 @@ export default function Map({
       "agi_sites",
       "bvs_sites",
       "construction",
+      "gas_network",
+      "gas_network_near",
       "cultural_heritage",
       "listed_buildings",
       "env_constraints",
@@ -270,6 +272,10 @@ export default function Map({
               : null,
             layers.construction && data.construction
               ? "construction-fill"
+              : null,
+            layers.gas && data.gas_network ? "gas-network-fill" : null,
+            layers.gas && data.gas_network_near
+              ? "gas-network-near-fill"
               : null,
             layers.heritage && data.cultural_heritage
               ? "heritage-fill"
@@ -597,6 +603,50 @@ export default function Map({
                     "circle-opacity": 0.8,
                     "circle-stroke-color": "#111",
                     "circle-stroke-width": 0.5,
+                  }}
+                />
+              </Source>
+            )}
+            {/* Layer 3c: National Gas transmission pipelines. The near
+                layer overlays the stretches within 1 km of the boundary. */}
+            {layers.gas && data.gas_network && (
+              <Source id="gas" type="geojson" data={data.gas_network}>
+                <Layer
+                  id="gas-network-line"
+                  type="line"
+                  paint={{
+                    "line-color": "#38BDF8",
+                    "line-opacity": 0.75,
+                    "line-width": 2,
+                  }}
+                />
+                <Layer
+                  id="gas-network-fill"
+                  type="fill"
+                  paint={{
+                    "fill-color": "#38BDF8",
+                    "fill-opacity": 0.35,
+                  }}
+                />
+              </Source>
+            )}
+            {layers.gas && data.gas_network_near && (
+              <Source id="gas-near" type="geojson" data={data.gas_network_near}>
+                <Layer
+                  id="gas-network-near-line"
+                  type="line"
+                  paint={{
+                    "line-color": "#F43F5E",
+                    "line-opacity": 0.95,
+                    "line-width": 3,
+                  }}
+                />
+                <Layer
+                  id="gas-network-near-fill"
+                  type="fill"
+                  paint={{
+                    "fill-color": "#F43F5E",
+                    "fill-opacity": 0.55,
                   }}
                 />
               </Source>

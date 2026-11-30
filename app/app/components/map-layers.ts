@@ -15,6 +15,8 @@ export const HIDDEN_FEATURE_KEYS = new Set([
   "popup", "global_id", "link", "estimated",
   // Already restated by the construction/heritage detail lines.
   "category_label", "grade", "area_ha",
+  // Restated by the gas network detail lines, or constant in the source.
+  "owner", "near_pipeline",
 ]);
 
 export type ClickedFeature = {
@@ -42,6 +44,7 @@ export type LayerInfo = {
  *  needs. */
 const EXCLUSIVE_GROUPS: string[][] = [
   ["rupture-10pct-fill", "rupture-7pct-fill", "rupture-4pct-fill"],
+  ["gas-network-near-fill", "gas-network-fill"],
 ];
 
 /**
@@ -80,6 +83,32 @@ export const LAYER_INFO: Record<string, LayerInfo> = {  "corridor-fill": {
   "buffer-2km": {
     label: "2km Buffer Zone",
     color: "#FDC700",
+  },
+  "gas-network-fill": {
+    label: "Gas Network",
+    color: "#38BDF8",
+    hiddenKeys: ["pipe_name", "distance_m"],
+    detail: (p) => {
+      const name = String(p.pipe_name || "National Gas pipeline");
+      const diameter = p.diameter_m ? `${p.diameter_m}mm` : "";
+      const distance = p.distance_m;
+      const parts = [name];
+      if (diameter) parts.push(diameter);
+      if (distance === 0) parts.push("crosses the project boundary");
+      else if (distance !== undefined && distance !== null) {
+        parts.push(`${distance}m from project boundary`);
+      }
+      return parts.join(" \u2014 ");
+    },
+  },
+  "gas-network-near-fill": {
+    label: "Gas Network Near Pipeline",
+    color: "#F43F5E",
+    hiddenKeys: ["pipe_name", "distance_m"],
+    detail: (p) => {
+      const name = String(p.pipe_name || "National Gas pipeline");
+      return `${name} \u2014 within 1km of the project boundary`;
+    },
   },
   "construction-fill": {
     label: "Construction Area",

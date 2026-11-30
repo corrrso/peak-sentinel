@@ -29,6 +29,7 @@ export type LayerVisibility = {
   construction: boolean;
   heritage: boolean;
   infrastructure: boolean;
+  gas: boolean;
   environmental: boolean;
   visual: boolean;
   safety: boolean;

@@ -142,6 +142,20 @@ def test_construction_layers_are_published():
     assert (construction["area_ha"] >= 0).all()
 
 
+def test_gas_network_layers_are_published():
+    gas = gpd.read_file(PROCESSED / "gas_network.geojson")
+    assert len(gas) >= 30
+    assert gas.geometry.is_valid.all()
+    assert {"pipe_name", "diameter_m", "distance_m", "near_pipeline"} <= set(
+        gas.columns
+    )
+
+    near = gpd.read_file(PROCESSED / "gas_network_near.geojson")
+    assert len(near) >= 10
+    assert near["near_pipeline"].all()
+    assert near.geometry.is_valid.all()
+
+
 def test_cultural_heritage_layers_are_published():
     heritage = gpd.read_file(PROCESSED / "cultural_heritage.geojson")
     assert set(heritage["category"]) == {

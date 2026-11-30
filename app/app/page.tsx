@@ -38,6 +38,7 @@ const PROPERTY_PRESET: LayerVisibility = {
   schools: false,
   property: true,
   infrastructure: true,
+  gas: false,
   rupture: false,
 };
 
@@ -47,6 +48,7 @@ const RUPTURE_PRESET: LayerVisibility = {
   construction: false,
   heritage: false,
   infrastructure: true,
+  gas: false,
   environmental: false,
   visual: false,
   safety: false,
