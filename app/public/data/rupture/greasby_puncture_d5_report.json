@@ -1,28 +1,28 @@
 {
  "footprint_area_km2": {
-  "4.0": 0.0332,
-  "7.0": 0.0168,
-  "10.0": 0.0072
+  "4.0": 0.0348,
+  "7.0": 0.0132,
+  "10.0": 0.0096
  },
- "max_extent_m": 286.35642126552705,
+ "max_extent_m": 349.28498393145964,
  "receptor_arrival_s": 120,
- "receptor_max_pct": 17.592,
+ "receptor_max_pct": 15.215,
  "receptor_radius_m": 50.0,
  "source_meta": {
   "mode": "puncture",
   "model": "friction_limited",
-  "q_peak_kgs": 69.05128464255141,
-  "inventory_kg": 861359.2830056383,
-  "total_released_kg": 405721.97226770426,
-  "release_temp_k": 223.7194784407735,
+  "q_peak_kgs": 84.06888345973954,
+  "inventory_kg": 1061433.6137896602,
+  "total_released_kg": 492220.3360495208,
+  "release_temp_k": 194.65,
   "t_95_s": NaN,
   "flow_path_m": 8000.0,
   "roughness_m": 4.5e-05
  },
  "weather": "d5",
  "assumptions": {
-  "pressure_barg": 35,
-  "p_pa": 3601325.0,
+  "pressure_barg": 40,
+  "p_pa": 4101325.0,
   "t_k": 283.15,
   "bore_m": 0.864,
   "segment_length_m": 16000.0,
@@ -35,7 +35,7 @@
   "grid_dx_m": 20.0,
   "source_patch_m": 20.0,
   "sim_s": 7200,
-  "mass_released_fraction": 0.4272
+  "mass_released_fraction": 0.4281
  },
  "averaged_temperature_c": 10.0
 }

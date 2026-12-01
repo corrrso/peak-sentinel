@@ -25,12 +25,12 @@
     "modelling_note": "Gives inner diameter of approximately 864 mm at 914 mm OD."
   },
   "operating_pressure_barg": {
-    "value": 35,
+    "value": 40,
     "range": [20, 45],
-    "status": "assumption",
-    "source": "Not published in the SR or consultation material. Peak Cluster states the pipeline will operate 'in gas phase at between half and a quarter of the pressure' of the Denbury dense-phase pipelines (public response reported by Gawsworth Life). Denbury's Satartia-era line operated near 90 bar, implying roughly 22-45 barg.",
-    "modelling_note": "Base case 35 barg. Sensitivity runs at 20 and 43 barg. 45 barg is not usable: CO2 saturates at 44.01 barg at 10 C, so 45 barg at line temperature is liquid rather than gas (density 863 kg/m3 against 92 kg/m3 at 35 barg). The upper sensitivity bound is therefore 43 barg, just inside the gas-phase envelope. The absence of a published operating pressure is itself a finding worth raising in consultation responses.",
-    "phase_envelope_note": "The stated gas phase (SR 3.2.67) and the implied 22-45 barg range are only mutually consistent below about 44 barg at 10 C ground temperature. If the line really runs near the top of that range it must either run warmer than assumed or be dense phase, either of which changes the hazard footprint. Worth raising in consultation."
+    "status": "stated",
+    "source": "Peak Cluster announcement, November 2026: the pipeline will operate at 40 barg.",
+    "modelling_note": "Base case now 40 barg, the published figure, replacing the earlier 35 barg assumption. Sensitivity runs stay at 20 and 43 barg so the range is still covered. 45 barg is not usable: CO2 saturates at 44.01 barg at 10 C, so 45 barg at line temperature is liquid rather than gas (density 863 kg/m3 against 92 kg/m3 at 35 barg). The upper sensitivity bound is therefore 43 barg, just inside the gas-phase envelope.",
+    "phase_envelope_note": "40 barg is comfortably inside the gas-phase envelope at 10 C, so the stated gas phase and the published pressure are mutually consistent. At 40 barg the release rate and footprint are larger than the earlier 35 barg runs, so the committed contours are superseded."
   },
   "temperature_c": {
     "value": 10,
