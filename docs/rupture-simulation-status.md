@@ -5,13 +5,13 @@ Park Hospital or Greasby. The plain-English version is in
 `rupture-simulation-explained.md`; every TWODEE input we set is in
 `twodee-configuration.md`. This file is the working record.
 
-## We are estimating, because Peak Cluster has not published the numbers
+## We are estimating, because Peak Cluster has not published every number
 
 How big the cloud gets depends mostly on how much gas the pipe holds and how
-fast it escapes. Three of those numbers Peak Cluster has not published, so we
-assumed them:
+fast it escapes. Peak Cluster published the operating pressure in November
+2026 (40 barg), which replaced our 35 barg guess, but two numbers remain
+unpublished, so we assumed them:
 
-- operating pressure, 20 to 43 barg,
 - block-valve spacing, 16 km,
 - rupture crater size, 20 m.
 
@@ -25,14 +25,14 @@ temperature.
 
 | Scenario | Weather / mode | 4% km² | Reach |
 |---|---|---|---|
-| Arrowe Park | neutral 5 m/s | 0.60 | 2.0 km |
-| Arrowe Park | stable 2 m/s | 1.36 | 2.1 km |
-| Arrowe Park | south-westerly 4 m/s | 1.02 | 2.7 km |
-| Arrowe Park | 100 mm puncture, neutral | 0.028 | 0.3 km |
-| Greasby | neutral 5 m/s | 0.72 | 3.8 km |
-| Greasby | stable 2 m/s | 0.89 | 3.8 km |
-| Greasby | south-westerly 4 m/s | 1.04 | 5.0 km |
-| Greasby | 100 mm puncture, neutral | 0.033 | 0.3 km |
+| Arrowe Park | neutral 5 m/s | 0.72 | 2.0 km |
+| Arrowe Park | stable 2 m/s | 1.67 | 2.3 km |
+| Arrowe Park | south-westerly 4 m/s | 1.25 | 2.7 km |
+| Arrowe Park | 100 mm puncture, neutral | 0.042 | 1.1 km |
+| Greasby | neutral 5 m/s | 0.91 | 3.9 km |
+| Greasby | stable 2 m/s | 1.42 | 4.1 km |
+| Greasby | south-westerly 4 m/s | 1.39 | 4.9 km |
+| Greasby | 100 mm puncture, neutral | 0.035 | 0.3 km |
 
 The full set of GeoJSON and reports is in `data/processed/rupture_scenarios/`.
 
