@@ -98,6 +98,11 @@ def main():
              "small patch injects gas fast enough to leave the shallow-layer "
              "regime. Real crater size is unknown, so sweep it.",
     )
+    ap.add_argument(
+        "--segment-km", type=float, default=None,
+        help="length of the isolated section, from the real AGI/BVS positions. "
+             "Falls back to the pipeline-parameter spacing when omitted.",
+    )
     args = ap.parse_args()
 
     s = dict(SCENARIOS[args.scenario])
@@ -129,13 +134,14 @@ def main():
         bin_s=args.bin_s,
         t_end_s=float(s["sim_s"]),
     )
+    seg_m = args.segment_km * 1000.0 if args.segment_km else p["segment_length_m"]
     if args.source_model == "friction":
         bins, meta = blowdown_series_friction(
-            p["p_pa"], p["t_k"], p["bore_m"], p["segment_length_m"], **common,
+            p["p_pa"], p["t_k"], p["bore_m"], seg_m, **common,
         )
     else:
         bins, meta = blowdown_series(
-            p["p_pa"], p["t_k"], p["bore_m"], p["segment_length_m"],
+            p["p_pa"], p["t_k"], p["bore_m"], seg_m,
             tau_scale=args.tau_scale, **common,
         )
     # A stretched tau can outlast the simulation window, in which case the

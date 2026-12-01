@@ -65,7 +65,7 @@ def run_twodee(run_dir: Path, twodee_bin: str, timeout_s: float) -> str:
 
 def _simulate_at(
     point, weather_name, twodee_bin, sim_s, out_s, bin_s, patch_m, out_dir,
-    dx, timeout_s,
+    dx, timeout_s, segment_m=None,
 ) -> dict:
     name = point["id"]
     e, n = point["e"], point["n"]
@@ -87,12 +87,16 @@ def _simulate_at(
               west - dx / 2, south - dx / 2, dx)
 
     p = load_pipeline_parameters()
+    # The isolated section is bounded by the AGI/BVS positions on the
+    # November 2026 map, so each point carries its own length. Fall back to
+    # the generic spacing only where the geometry could not supply one.
+    seg_m = segment_m if segment_m else p["segment_length_m"]
     common = dict(
         hole_diameter_m=None, feed_rate_kgs=p["feed_rate_kgs"],
         valve_closure_s=p["valve_closure_s"], bin_s=bin_s, t_end_s=float(sim_s),
     )
     bins, meta = blowdown_series_friction(
-        p["p_pa"], p["t_k"], p["bore_m"], p["segment_length_m"], **common,
+        p["p_pa"], p["t_k"], p["bore_m"], seg_m, **common,
     )
     released_frac = meta["total_released_kg"] / (meta["inventory_kg"] + p["feed_rate_kgs"] * p["valve_closure_s"])
     write_source(run_dir / "source.dat", e, n, bins, patch_m=patch_m)
@@ -137,7 +141,8 @@ def _simulate_at(
 
 
 def run_point(args: tuple) -> dict:
-    (point, weather_name, twodee_bin, sim_s, out_s, bin_s, patch_m, out_dir, dx, timeout_s) = args
+    (point, weather_name, twodee_bin, sim_s, out_s, bin_s, patch_m, out_dir,
+     dx, timeout_s, segment_m) = args
     name = point["id"]
     e, n = point["e"], point["n"]
     lng, lat = _TO_WGS84(e, n)
@@ -157,13 +162,13 @@ def run_point(args: tuple) -> dict:
 
     try:
         return _simulate_at(point, weather_name, twodee_bin, sim_s, out_s, bin_s,
-                            patch_m, out_dir, dx, timeout_s)
+                            patch_m, out_dir, dx, timeout_s, segment_m)
     except TWODEETimeout:
         # Very flat ground can stall the 20 m grid. Re-run on the 10 m grid,
         # where the same 20 m crater covers 2x2 cells and stays stable.
         print(f"NOTE {name}: timeout at {dx:.0f} m, retrying at {RETRY_DX:.0f} m", flush=True)
         return _simulate_at(point, weather_name, twodee_bin, sim_s, out_s, bin_s,
-                            patch_m, out_dir, RETRY_DX, timeout_s * 4)
+                            patch_m, out_dir, RETRY_DX, timeout_s * 4, segment_m)
 
 
 def main() -> None:
@@ -188,6 +193,11 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None, help="run only the first N points")
     ap.add_argument("--points-file", default=None, help="override the points file (testing)")
     ap.add_argument("--out-dir", default=None, help="override the output directory (testing)")
+    ap.add_argument(
+        "--segments-file", default=None,
+        help="per-point section lengths from generate_rupture_segments.py. "
+             "Without it every point falls back to the generic 16 km spacing.",
+    )
     args = ap.parse_args()
 
     points_file = args.points_file or str(PROCESSED_DIR / "rupture_points.json")
@@ -197,9 +207,18 @@ def main() -> None:
     out_dir = Path(args.out_dir) if args.out_dir else PROCESSED_DIR / "rupture_route"
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    segments_file = args.segments_file or str(PROCESSED_DIR / "rupture_segments.json")
+    seg_by_id: dict[str, float] = {}
+    seg_path = Path(segments_file)
+    if seg_path.exists():
+        for row in json.loads(seg_path.read_text()):
+            if row.get("section_m"):
+                seg_by_id[row["id"]] = float(row["section_m"])
+        print(f"loaded section lengths for {len(seg_by_id)} points", flush=True)
+
     jobs = [
         (p, args.weather, args.twodee_bin, args.sim_s, args.out_s, args.bin_s,
-         args.patch_m, out_dir, args.dx, args.timeout_s)
+         args.patch_m, out_dir, args.dx, args.timeout_s, seg_by_id.get(p["id"]))
         for p in points
     ]
     results = []

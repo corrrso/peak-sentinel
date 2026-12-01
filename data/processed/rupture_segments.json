@@ -1,0 +1,3210 @@
+[
+ {
+  "id": "rp0000",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0001",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0002",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0003",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0004",
+  "section_m": 4899,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0005",
+  "section_m": 4899,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0006",
+  "section_m": 4899,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0007",
+  "section_m": 4899,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0008",
+  "section_m": 4899,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0009",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0010",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0011",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0012",
+  "section_m": 5299,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0013",
+  "section_m": 5299,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0014",
+  "section_m": 5299,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0015",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0016",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0017",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0018",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0019",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0020",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0021",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0022",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0023",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0024",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0025",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0026",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0027",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0028",
+  "section_m": 5199,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0029",
+  "section_m": 5199,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0030",
+  "section_m": 5199,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0031",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0032",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0033",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0034",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0035",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0036",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0037",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0038",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0039",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0040",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0041",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0042",
+  "section_m": 7848,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0043",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0044",
+  "section_m": 7748,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0045",
+  "section_m": 7748,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0046",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0047",
+  "section_m": 4658,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0048",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0049",
+  "section_m": 7748,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0050",
+  "section_m": 7748,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0051",
+  "section_m": 7806,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0052",
+  "section_m": 7948,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0053",
+  "section_m": 7948,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0054",
+  "section_m": 7948,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0055",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0056",
+  "section_m": 5282,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0057",
+  "section_m": 4828,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0058",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0059",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0060",
+  "section_m": 5641,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0061",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0062",
+  "section_m": 5099,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0063",
+  "section_m": 5099,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0064",
+  "section_m": 8513,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0065",
+  "section_m": 8655,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0066",
+  "section_m": 9138,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0067",
+  "section_m": 4999,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0068",
+  "section_m": 5099,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0069",
+  "section_m": 8655,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0070",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0071",
+  "section_m": 4558,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 11"
+  ]
+ },
+ {
+  "id": "rp0072",
+  "section_m": 4999,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0073",
+  "section_m": 4999,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0074",
+  "section_m": 4999,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0075",
+  "section_m": 5141,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0076",
+  "section_m": 4758,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0077",
+  "section_m": 4758,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0078",
+  "section_m": 4758,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0079",
+  "section_m": 9379,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0080",
+  "section_m": 4758,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0081",
+  "section_m": 9138,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0082",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0083",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0084",
+  "section_m": 9379,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0085",
+  "section_m": 9379,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0086",
+  "section_m": 9379,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0087",
+  "section_m": 9379,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0088",
+  "section_m": 5606,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0089",
+  "section_m": 5606,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0090",
+  "section_m": 5606,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0091",
+  "section_m": 5706,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0092",
+  "section_m": 5706,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0093",
+  "section_m": 5706,
+  "facilities": [
+   "BVS 11",
+   "Coastal AGI"
+  ]
+ },
+ {
+  "id": "rp0094",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0095",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0096",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0097",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0098",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0099",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0100",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0101",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0102",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0103",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0104",
+  "section_m": 12214,
+  "facilities": [
+   "Coastal AGI",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0105",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0106",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0107",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0108",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0109",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0110",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0111",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0112",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0113",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0114",
+  "section_m": 9967,
+  "facilities": [
+   "Connection AGI 3",
+   "BVS 10"
+  ]
+ },
+ {
+  "id": "rp0115",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0116",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0117",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0118",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0119",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0120",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0121",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0122",
+  "section_m": 8177,
+  "facilities": [
+   "Connection AGI 2",
+   "Connection AGI 3"
+  ]
+ },
+ {
+  "id": "rp0123",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0124",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0125",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0126",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0127",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0128",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0129",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0130",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0131",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0132",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0133",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0134",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0135",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0136",
+  "section_m": 11698,
+  "facilities": [
+   "Connection AGI 2",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0137",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0138",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0139",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0140",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0141",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0142",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0143",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0144",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0145",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0146",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0147",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0148",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0149",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0150",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0151",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0152",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0153",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0154",
+  "section_m": 12950,
+  "facilities": [
+   "BVS 8",
+   "BVS 9"
+  ]
+ },
+ {
+  "id": "rp0155",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0156",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0157",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0158",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0159",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0160",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0161",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0162",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0163",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0164",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0165",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0166",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0167",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0168",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0169",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0170",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0171",
+  "section_m": 12650,
+  "facilities": [
+   "BVS 7",
+   "BVS 8"
+  ]
+ },
+ {
+  "id": "rp0172",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0173",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0174",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0175",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0176",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0177",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0178",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0179",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0180",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0181",
+  "section_m": 9920,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 7"
+  ]
+ },
+ {
+  "id": "rp0182",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0183",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0184",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0185",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0186",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0187",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0188",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0189",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0190",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0191",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0192",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0193",
+  "section_m": 11188,
+  "facilities": [
+   "Connection AGI 1",
+   "BVS 6"
+  ]
+ },
+ {
+  "id": "rp0194",
+  "section_m": 12312,
+  "facilities": [
+   "BVS 6",
+   "Connection AGI 1"
+  ]
+ },
+ {
+  "id": "rp0195",
+  "section_m": 22864,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0196",
+  "section_m": 20932,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0197",
+  "section_m": 18867,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0198",
+  "section_m": 16960,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0199",
+  "section_m": 15045,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0200",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0201",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0202",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0203",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0204",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0205",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0206",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0207",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0208",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0209",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0210",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0211",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0212",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0213",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0214",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0215",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0216",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0217",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0218",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0219",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0220",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0221",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0222",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0223",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0224",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0225",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0226",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0227",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0228",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0229",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0230",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0231",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0232",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0233",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0234",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0235",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0236",
+  "section_m": 16516,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0237",
+  "section_m": 13538,
+  "facilities": [
+   "Central Feeder AGI",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0238",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0239",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0240",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0241",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0242",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0243",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0244",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0245",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0246",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0247",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0248",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0249",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0250",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0251",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0252",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0253",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0254",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0255",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0256",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0257",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0258",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0259",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0260",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0261",
+  "section_m": 9229,
+  "facilities": [
+   "BVS 2",
+   "BVS 5"
+  ]
+ },
+ {
+  "id": "rp0262",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0263",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0264",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0265",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0266",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0267",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0268",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0269",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0270",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0271",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0272",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0273",
+  "section_m": 14320,
+  "facilities": [
+   "BVS 3",
+   "BVS 4"
+  ]
+ },
+ {
+  "id": "rp0274",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0275",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0276",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0277",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0278",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0279",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0280",
+  "section_m": 9531,
+  "facilities": [
+   "BVS 1",
+   "BVS 2"
+  ]
+ },
+ {
+  "id": "rp0281",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0282",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0283",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0284",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0285",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0286",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0287",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0288",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0289",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0290",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0291",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0292",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0293",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0294",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0295",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0296",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0297",
+  "section_m": 12866,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0298",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0299",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0300",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0301",
+  "section_m": 10558,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0302",
+  "section_m": 10458,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0303",
+  "section_m": 10958,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0304",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0305",
+  "section_m": 10458,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0306",
+  "section_m": 10858,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0307",
+  "section_m": 10958,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0308",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0309",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0310",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0311",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0312",
+  "section_m": 11771,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0313",
+  "section_m": 12154,
+  "facilities": [
+   "Cauldon AGI",
+   "BVS 3"
+  ]
+ },
+ {
+  "id": "rp0314",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0315",
+  "section_m": 12485,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0316",
+  "section_m": 12485,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0317",
+  "section_m": 12485,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0318",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0319",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0320",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0321",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0322",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0323",
+  "section_m": 8793,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0324",
+  "section_m": 9246,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0325",
+  "section_m": 11336,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0326",
+  "section_m": 11436,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0327",
+  "section_m": 11336,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0328",
+  "section_m": 11336,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0329",
+  "section_m": 11978,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0330",
+  "section_m": 11878,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0331",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0332",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0333",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0334",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0335",
+  "section_m": 13368,
+  "facilities": [
+   "Tunstead AGI",
+   "BVS 1"
+  ]
+ },
+ {
+  "id": "rp0336",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0337",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0338",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0339",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0340",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0341",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0342",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0343",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0344",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0345",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0346",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0347",
+  "section_m": 15589,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0348",
+  "section_m": 15247,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0349",
+  "section_m": 15247,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0350",
+  "section_m": 13716,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0351",
+  "section_m": 13857,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0352",
+  "section_m": 13857,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0353",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0354",
+  "section_m": 13092,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0355",
+  "section_m": 13092,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0356",
+  "section_m": 13092,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0357",
+  "section_m": 13092,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0358",
+  "section_m": 12992,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0359",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0360",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0361",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0362",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0363",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0364",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0365",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0366",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0367",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0368",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0369",
+  "section_m": 14804,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0370",
+  "section_m": 16494,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0371",
+  "section_m": 16394,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0372",
+  "section_m": 16494,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0373",
+  "section_m": 16494,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0374",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0375",
+  "section_m": 12638,
+  "facilities": [
+   "Tunstead AGI",
+   "Hope AGI"
+  ]
+ },
+ {
+  "id": "rp0376",
+  "section_m": 12738,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0377",
+  "section_m": 13480,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0378",
+  "section_m": 13480,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0379",
+  "section_m": 13480,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0380",
+  "section_m": 13580,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0381",
+  "section_m": 13380,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0382",
+  "section_m": 13580,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0383",
+  "section_m": 13580,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0384",
+  "section_m": 17301,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0385",
+  "section_m": 17442,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0386",
+  "section_m": 17442,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0387",
+  "section_m": 17542,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0388",
+  "section_m": 14062,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0389",
+  "section_m": 14062,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0390",
+  "section_m": 14162,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0391",
+  "section_m": 13645,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0392",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0393",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0394",
+  "section_m": 13887,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0395",
+  "section_m": 13887,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0396",
+  "section_m": 13887,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0397",
+  "section_m": 11771,
+  "facilities": [],
+  "fallback": true
+ },
+ {
+  "id": "rp0398",
+  "section_m": 15870,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0399",
+  "section_m": 15911,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0400",
+  "section_m": 15870,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0401",
+  "section_m": 16252,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0402",
+  "section_m": 16394,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0403",
+  "section_m": 16394,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ },
+ {
+  "id": "rp0404",
+  "section_m": 16494,
+  "facilities": [
+   "Hope AGI",
+   "Tunstead AGI"
+  ]
+ }
+]
