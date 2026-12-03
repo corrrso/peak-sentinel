@@ -181,6 +181,9 @@ function HomeContent() {
   // Picking a curated scenario is a deliberate choice, so frame it.
   const handleScenarioSelect = useCallback((id: string) => {
     setRuptureId(id);
+    // A route point picked by clicking the map would otherwise keep taking
+    // precedence, so choosing a curated scenario has to clear it.
+    setRouteRupture(null);
     setFrameRupture(true);
   }, []);
 
