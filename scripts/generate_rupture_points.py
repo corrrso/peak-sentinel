@@ -1,6 +1,6 @@
 """Generate rupture points along the corridor centreline, ~1 km apart.
 
-Rasterises the DEF2B corridor, skeletonises it to a centreline, and samples a
+Rasterises the current project boundary, skeletonises it to a centreline, and samples a
 point every SPACING_M metres along every branch (trunk and feeders). Output is
 data/processed/rupture_points.json, a list of {id, e, n} in BNG.
 """
