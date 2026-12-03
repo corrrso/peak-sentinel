@@ -104,7 +104,7 @@ export default function RouteRuptureRecap({ point }: { point: RoutePoint }) {
         />
         <Row
           k="Pressure"
-          v={report ? `${report.assumptions.pressure_barg} barg (assumed)` : "35 barg (assumed)"}
+          v={report ? `${report.assumptions.pressure_barg} barg` : "40 barg"}
         />
         <Row
           k="Crater"
@@ -195,9 +195,10 @@ export default function RouteRuptureRecap({ point }: { point: RoutePoint }) {
           >
             TWODEE-2.3
           </a>
-          , a peer-reviewed dense-gas model, and had to estimate the pressure,
-          valve spacing and crater size ourselves, because Peak Cluster has not
-          published them. The shaded area shows the highest concentration each
+          , a peer-reviewed dense-gas model. The operating pressure and the
+          isolation distances come from Peak Cluster&apos;s November 2026 map,
+          but the crater size is still our own assumption because it has not
+          been published. The shaded area shows the highest concentration each
           place ever reached, not the cloud at a single moment.
         </p>
       </div>

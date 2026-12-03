@@ -34,8 +34,8 @@ export default function RuptureRecap({
   const pressure = scenario.variant_label
     ? scenario.variant_label
     : scenario.pressure_barg
-      ? `${scenario.pressure_barg} barg (assumed)`
-      : "assumed";
+      ? `${scenario.pressure_barg} barg (published)`
+      : "published";
   const frac = scenario.mass_released_fraction;
   const released = `${scenario.released_t.toFixed(0)} t at up to ${scenario.peak_rate_kgs.toFixed(0)} kg/s`;
   const receptorName =
@@ -120,12 +120,12 @@ export default function RuptureRecap({
           >
             TWODEE-2.3
           </a>
-          , a peer-reviewed dense-gas model, and had to estimate how quickly the
-          pipe would empty ourselves, because Peak Cluster still has not
-          published the operating pressure, valve spacing or crater size. No
-          independent engineer has checked our numbers yet. The shaded area
-          shows the highest concentration each place ever reached, not the
-          cloud at a single moment.
+          , a peer-reviewed dense-gas model. The operating pressure and the
+          isolation distances come from Peak Cluster&apos;s November 2026 map,
+          but the crater size and the rate at which the pipe empties are still
+          our own assumptions. No independent engineer has checked our numbers
+          yet. The shaded area shows the highest concentration each place ever
+          reached, not the cloud at a single moment.
         </p>
       </div>
     </div>

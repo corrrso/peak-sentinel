@@ -7,10 +7,11 @@ the map shows. Enough to explain it to someone new.
 
 1. **How fast the pipe empties.** A full break vents gas from both cut ends.
    The rate is limited by friction over kilometres of pipe, which throttles it
-   far below what the open hole alone would allow. It peaks around 1,000 kg/s
-   and drains the roughly 16 km of pipe between block valves in about
-   40 minutes. This part is our own estimate, because Peak Cluster has not
-   published the operating pressure, valve spacing or crater size.
+   far below what the open hole alone would allow. It peaks around 1,200 kg/s
+   and drains the isolated section between two isolation valves in about
+   40 minutes. The operating pressure and the isolation distances come from
+   Peak Cluster's November 2026 map; the crater size and the emptying rate are
+   our own estimates.
 
 2. **How the cloud spreads.** We feed that release into
    [TWODEE-2.3](https://doi.org/10.1016/j.cageo.2007.12.017), a peer-reviewed

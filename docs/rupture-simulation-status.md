@@ -5,7 +5,7 @@ Park Hospital or Greasby. The plain-English version is in
 `rupture-simulation-explained.md`; every TWODEE input we set is in
 `twodee-configuration.md`. This file is the working record.
 
-## We are estimating, because Peak Cluster has not published every number
+## The crater size and the release model are still ours
 
 How big the cloud gets depends mostly on how much gas the pipe holds and how
 fast it escapes. Peak Cluster published the operating pressure in November
