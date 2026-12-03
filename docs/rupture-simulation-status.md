@@ -9,10 +9,11 @@ Park Hospital or Greasby. The plain-English version is in
 
 How big the cloud gets depends mostly on how much gas the pipe holds and how
 fast it escapes. Peak Cluster published the operating pressure in November
-2026 (40 barg), which replaced our 35 barg guess, but two numbers remain
-unpublished, so we assumed them:
+2026 (40 barg), which replaced our 35 barg guess, and the same map publishes
+the AGI and BVS positions, so the isolated section length now comes from that
+geometry rather than a blanket spacing. The one number still ours is the
+crater size:
 
-- block-valve spacing, 16 km,
 - rupture crater size, 20 m.
 
 The release rate is also our own estimate and has not been checked by an
@@ -104,13 +105,20 @@ above.
 The corridor centreline is about 400 km once the feeder lines are included,
 which gives 405 points. Each is an 8 km domain at 20 m, worst-case weather
 (F2, calm night), full-bore, 7200 s, with the same 20 m crater as the
-committed Arrowe Park scenarios. Two things are worth knowing:
+committed Arrowe Park scenarios. Three things are worth knowing:
 
+- **Section length from the published AGI and BVS positions.** A rupture only
+  drains the section between the two bracketing isolation facilities, so
+  `generate_rupture_segments.py` snaps the eight AGIs and eleven BVSs to the
+  centreline and gives each point the distance between the pair it sits
+  between. Sections run from 4.6 km on the Coastal stub to 22.9 km, median
+  11.8 km, against the old 16 km assumption. Sixteen points on short skeleton
+  fragments fall back to the median.
 - **20 m crater, one cell per grid.** At 20 m resolution the crater is a single
   cell, so on flat ground the gas can pile up and stall the solver. The runner
   has a wall-clock timeout and re-runs any stalled point at 10 m resolution,
   where the same crater covers 2x2 cells. Footprints run from about 0.4 km² in
-  the Peak District valleys to 4.1 km² on the flat coastal plain; a smaller
+  the Peak District valleys to 4 km² on the flat coastal plain; a smaller
   crater injects the same mass faster, so it does not simply shrink the result.
 - **Wind from the west only.** The footprints are for one wind direction.
   They show where the cloud goes in calm stable conditions, not the envelope
@@ -118,8 +126,9 @@ committed Arrowe Park scenarios. Two things are worth knowing:
 
 ```bash
 python3 scripts/generate_rupture_points.py     # data/processed/rupture_points.json
+python3 scripts/generate_rupture_segments.py   # data/processed/rupture_segments.json
 python3 scripts/download_missing_lidar.py      # corridor + 4 km buffer tiles
-python3 scripts/rupture_route_batch.py --workers 8   # ~15 hours, idempotent
+python3 scripts/rupture_route_batch.py --workers 8   # ~2-3 days, idempotent
 python3 scripts/14_rupture_route_publish.py    # copies to app/public/data/rupture_route/
 ```
 
